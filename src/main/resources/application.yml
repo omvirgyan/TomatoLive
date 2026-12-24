@@ -45,3 +45,7 @@ app:
     secret: ${JWT_SECRET:}
     # Short token lifetime in seconds (default: 3600s = 1 hour)
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  admin:
+    # Must be provided via ADMIN_EMAIL / ADMIN_PASSWORD env vars / local .env. Never hardcode.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}

@@ -83,6 +83,11 @@ public class AuthService {
 	}
 
 	@Transactional(readOnly = true)
+	public AuthUserResponse getCurrentUser(Long userId) {
+		return AuthUserResponse.from(userService.getRequiredById(userId));
+	}
+
+	@Transactional(readOnly = true)
 	public User authenticateUser(LoginRequest request) {
 		String normalizedEmail = UserService.normalizeEmail(request.email());
 		User user = userService.findByEmail(normalizedEmail)

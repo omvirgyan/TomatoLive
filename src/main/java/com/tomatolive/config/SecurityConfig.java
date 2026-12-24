@@ -3,9 +3,12 @@ package com.tomatolive.config;
 import com.tomatolive.auth.security.JwtAuthenticationFilter;
 import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.RestSecurityExceptionHandler;
+import com.tomatolive.user.service.AdminSeedProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -17,7 +20,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableMethodSecurity
+@EnableConfigurationProperties({JwtProperties.class, AdminSeedProperties.class})
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -60,6 +64,11 @@ public class SecurityConfig {
 								"/api/auth/register",
 								"/api/auth/login"
 						).permitAll()
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers("/api/riders/**").hasRole("RIDER")
+						.requestMatchers("/api/support/**").hasRole("CUSTOMER")
+						.requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
+						.requestMatchers("/api/orders/**").hasAnyRole("CUSTOMER", "RESTAURANT", "RIDER", "ADMIN")
 						.anyRequest().authenticated()
 				)
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

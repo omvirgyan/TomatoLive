@@ -4,10 +4,13 @@ import com.tomatolive.auth.dto.AuthTokenResponse;
 import com.tomatolive.auth.dto.AuthUserResponse;
 import com.tomatolive.auth.dto.LoginRequest;
 import com.tomatolive.auth.dto.RegisterRequest;
+import com.tomatolive.auth.security.AuthenticatedUser;
+import com.tomatolive.auth.security.CurrentUserProvider;
 import com.tomatolive.auth.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
 	private final AuthService authService;
+	private final CurrentUserProvider currentUserProvider;
 
-	public AuthController(AuthService authService) {
+	public AuthController(AuthService authService, CurrentUserProvider currentUserProvider) {
 		this.authService = authService;
+		this.currentUserProvider = currentUserProvider;
 	}
 
 	@PostMapping("/register")
@@ -32,6 +37,12 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<AuthTokenResponse> login(@Valid @RequestBody LoginRequest request) {
 		return ResponseEntity.ok(authService.login(request));
+	}
+
+	@GetMapping("/me")
+	public ResponseEntity<AuthUserResponse> me() {
+		AuthenticatedUser current = currentUserProvider.getCurrentUser();
+		return ResponseEntity.ok(authService.getCurrentUser(current.userId()));
 	}
 
 }
