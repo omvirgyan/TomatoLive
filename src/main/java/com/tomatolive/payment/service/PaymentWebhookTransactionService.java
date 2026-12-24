@@ -6,11 +6,12 @@ import java.util.Optional;
 
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.order.entity.Order;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 import com.tomatolive.order.service.OrderQueryService;
-import com.tomatolive.payment.dto.PaymentWebhookResponse;
+import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.entity.PaymentEvent;
 import com.tomatolive.payment.repository.PaymentEventRepository;
+import com.tomatolive.payment.transformer.PaymentWebhookTransformer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,15 +21,18 @@ public class PaymentWebhookTransactionService {
 
 	private final PaymentEventRepository paymentEventRepository;
 	private final OrderQueryService orderQueryService;
+	private final PaymentWebhookTransformer webhookTransformer;
 	private final Clock clock;
 
 	public PaymentWebhookTransactionService(
 			PaymentEventRepository paymentEventRepository,
 			OrderQueryService orderQueryService,
+			PaymentWebhookTransformer webhookTransformer,
 			Clock clock
 	) {
 		this.paymentEventRepository = paymentEventRepository;
 		this.orderQueryService = orderQueryService;
+		this.webhookTransformer = webhookTransformer;
 		this.clock = clock;
 	}
 
@@ -45,7 +49,7 @@ public class PaymentWebhookTransactionService {
 		// 2. Locking read on payment_events sees latest committed row even under InnoDB REPEATABLE_READ
 		Optional<PaymentEvent> existing = paymentEventRepository.findByEventIdForUpdate(eventId);
 		if (existing.isPresent()) {
-			return new PaymentWebhookResponse("duplicate", eventId, order.getId(), order.getPaymentStatus());
+			return webhookTransformer.toDuplicateResponse(eventId, order.getId(), order.getPaymentStatus());
 		}
 
 		// 3. Verify webhook amount equals order.total; mismatch throws and rolls back without recording event_id
@@ -67,7 +71,7 @@ public class PaymentWebhookTransactionService {
 				now
 		);
 
-		return new PaymentWebhookResponse("processed", eventId, order.getId(), updatedPaymentStatus);
+		return webhookTransformer.toProcessedResponse(eventId, order.getId(), updatedPaymentStatus);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)

@@ -8,13 +8,13 @@ import java.util.Map;
 
 import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.common.exception.ResourceNotFoundException;
-import com.tomatolive.order.dto.OrderResponse;
-import com.tomatolive.order.dto.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.request.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.entity.OrderEvent;
 import com.tomatolive.order.entity.OrderItem;
-import com.tomatolive.order.entity.OrderStatus;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 import com.tomatolive.order.repository.OrderEventRepository;
 import com.tomatolive.order.repository.OrderItemRepository;
 import com.tomatolive.order.repository.OrderRepository;
@@ -22,6 +22,7 @@ import com.tomatolive.order.state.OrderCancellationOfferHook;
 import com.tomatolive.order.state.OrderReadyOutboxHook;
 import com.tomatolive.order.state.OrderStateMachine;
 import com.tomatolive.order.state.OrderStatusChangedEvent;
+import com.tomatolive.order.transformer.OrderTransformer;
 import com.tomatolive.rider.service.RiderService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
@@ -39,7 +40,7 @@ public class OrderStateTransactionService {
 	private final OrderEventRepository orderEventRepository;
 	private final OrderStateMachine stateMachine;
 	private final RiderService riderService;
-	private final OrderResponseMapper responseMapper;
+	private final OrderTransformer orderTransformer;
 	private final ObjectProvider<OrderReadyOutboxHook> readyOutboxHookProvider;
 	private final ObjectProvider<OrderCancellationOfferHook> cancellationOfferHookProvider;
 	private final ApplicationEventPublisher eventPublisher;
@@ -51,7 +52,7 @@ public class OrderStateTransactionService {
 			OrderEventRepository orderEventRepository,
 			OrderStateMachine stateMachine,
 			RiderService riderService,
-			OrderResponseMapper responseMapper,
+			OrderTransformer orderTransformer,
 			ObjectProvider<OrderReadyOutboxHook> readyOutboxHookProvider,
 			ObjectProvider<OrderCancellationOfferHook> cancellationOfferHookProvider,
 			ApplicationEventPublisher eventPublisher,
@@ -62,7 +63,7 @@ public class OrderStateTransactionService {
 		this.orderEventRepository = orderEventRepository;
 		this.stateMachine = stateMachine;
 		this.riderService = riderService;
-		this.responseMapper = responseMapper;
+		this.orderTransformer = orderTransformer;
 		this.readyOutboxHookProvider = readyOutboxHookProvider;
 		this.cancellationOfferHookProvider = cancellationOfferHookProvider;
 		this.eventPublisher = eventPublisher;
@@ -165,7 +166,7 @@ public class OrderStateTransactionService {
 
 		List<OrderItem> items = orderItemRepository.findByOrderIdOrderByIdAsc(order.getId());
 		List<OrderEvent> events = orderEventRepository.findByOrderIdOrderByCreatedAtAscIdAsc(order.getId());
-		return responseMapper.toResponse(order, items, events);
+		return orderTransformer.toOrderResponse(order, items, events);
 	}
 
 }

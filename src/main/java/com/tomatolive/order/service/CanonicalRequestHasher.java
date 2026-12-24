@@ -7,7 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 
-import com.tomatolive.order.dto.CreateOrderRequest.OrderItemRequest;
+import com.tomatolive.order.dto.request.CreateOrderRequest.OrderItemRequest;
 import org.springframework.stereotype.Component;
 
 @Component

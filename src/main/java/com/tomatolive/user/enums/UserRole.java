@@ -1,4 +1,4 @@
-package com.tomatolive.user.entity;
+package com.tomatolive.user.enums;
 
 public enum UserRole {
 	CUSTOMER,

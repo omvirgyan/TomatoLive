@@ -1,4 +1,4 @@
-package com.tomatolive.auth.dto;
+package com.tomatolive.auth.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

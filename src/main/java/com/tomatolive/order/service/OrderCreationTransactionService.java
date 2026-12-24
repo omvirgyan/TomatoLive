@@ -3,15 +3,14 @@ package com.tomatolive.order.service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import com.tomatolive.common.exception.BadRequestException;
 import com.tomatolive.common.exception.ConflictException;
-import com.tomatolive.order.dto.CreateOrderRequest.OrderItemRequest;
-import com.tomatolive.order.dto.OrderResponse;
+import com.tomatolive.order.dto.request.CreateOrderRequest.OrderItemRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
 import com.tomatolive.order.entity.IdempotencyKey;
 import com.tomatolive.order.entity.IdempotencyKeyId;
 import com.tomatolive.order.entity.Order;
@@ -21,6 +20,7 @@ import com.tomatolive.order.repository.IdempotencyKeyRepository;
 import com.tomatolive.order.repository.OrderEventRepository;
 import com.tomatolive.order.repository.OrderItemRepository;
 import com.tomatolive.order.repository.OrderRepository;
+import com.tomatolive.order.transformer.OrderTransformer;
 import com.tomatolive.restaurant.entity.Restaurant;
 import com.tomatolive.restaurant.service.RestaurantService;
 import org.springframework.stereotype.Service;
@@ -35,7 +35,7 @@ public class OrderCreationTransactionService {
 	private final OrderEventRepository orderEventRepository;
 	private final IdempotencyKeyRepository idempotencyKeyRepository;
 	private final RestaurantService restaurantService;
-	private final OrderResponseMapper responseMapper;
+	private final OrderTransformer orderTransformer;
 	private final Clock clock;
 
 	public OrderCreationTransactionService(
@@ -44,7 +44,7 @@ public class OrderCreationTransactionService {
 			OrderEventRepository orderEventRepository,
 			IdempotencyKeyRepository idempotencyKeyRepository,
 			RestaurantService restaurantService,
-			OrderResponseMapper responseMapper,
+			OrderTransformer orderTransformer,
 			Clock clock
 	) {
 		this.orderRepository = orderRepository;
@@ -52,7 +52,7 @@ public class OrderCreationTransactionService {
 		this.orderEventRepository = orderEventRepository;
 		this.idempotencyKeyRepository = idempotencyKeyRepository;
 		this.restaurantService = restaurantService;
-		this.responseMapper = responseMapper;
+		this.orderTransformer = orderTransformer;
 		this.clock = clock;
 	}
 
@@ -88,11 +88,9 @@ public class OrderCreationTransactionService {
 				now
 		));
 
-		List<OrderItem> savedItems = new ArrayList<>(items.size());
-		for (OrderItemRequest itemReq : items) {
-			savedItems.add(new OrderItem(order.getId(), itemReq.name().trim(), itemReq.qty(), itemReq.price()));
-		}
-		savedItems = orderItemRepository.saveAll(savedItems);
+		List<OrderItem> savedItems = orderItemRepository.saveAll(
+				orderTransformer.toOrderItemEntities(order.getId(), items)
+		);
 
 		OrderEvent placedEvent = orderEventRepository.save(new OrderEvent(
 				order.getId(),
@@ -105,7 +103,7 @@ public class OrderCreationTransactionService {
 		keyRow.setOrderId(order.getId());
 		idempotencyKeyRepository.saveAndFlush(keyRow);
 
-		return responseMapper.toResponse(order, savedItems, List.of(placedEvent));
+		return orderTransformer.toOrderResponse(order, savedItems, List.of(placedEvent));
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
@@ -128,7 +126,7 @@ public class OrderCreationTransactionService {
 				.orElseThrow(() -> new BadRequestException("ORDER_NOT_FOUND", "Stored idempotent order not found"));
 		List<OrderItem> items = orderItemRepository.findByOrderIdOrderByIdAsc(order.getId());
 		List<OrderEvent> events = orderEventRepository.findByOrderIdOrderByCreatedAtAscIdAsc(order.getId());
-		return Optional.of(responseMapper.toResponse(order, items, events));
+		return Optional.of(orderTransformer.toOrderResponse(order, items, events));
 	}
 
 }

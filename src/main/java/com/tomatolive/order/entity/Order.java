@@ -3,6 +3,8 @@ package com.tomatolive.order.entity;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

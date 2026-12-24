@@ -1,7 +1,7 @@
-package com.tomatolive.payment.dto;
+package com.tomatolive.payment.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 
 public record PaymentWebhookResponse(
 		String status,

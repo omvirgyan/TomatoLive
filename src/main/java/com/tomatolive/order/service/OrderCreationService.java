@@ -10,9 +10,9 @@ import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.common.exception.BadRequestException;
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.common.response.ApiErrorResponse.FieldErrorDetail;
-import com.tomatolive.order.dto.CreateOrderRequest;
-import com.tomatolive.order.dto.CreateOrderRequest.OrderItemRequest;
-import com.tomatolive.order.dto.OrderResponse;
+import com.tomatolive.order.dto.request.CreateOrderRequest;
+import com.tomatolive.order.dto.request.CreateOrderRequest.OrderItemRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 

@@ -2,8 +2,8 @@ package com.tomatolive.order.state;
 
 import java.time.Instant;
 
-import com.tomatolive.order.entity.OrderStatus;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 
 /**
  * Domain event published inside order state/payment transactions so M8 tracking

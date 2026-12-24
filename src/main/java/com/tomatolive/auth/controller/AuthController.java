@@ -1,9 +1,9 @@
 package com.tomatolive.auth.controller;
 
-import com.tomatolive.auth.dto.AuthTokenResponse;
-import com.tomatolive.auth.dto.AuthUserResponse;
-import com.tomatolive.auth.dto.LoginRequest;
-import com.tomatolive.auth.dto.RegisterRequest;
+import com.tomatolive.auth.dto.request.LoginRequest;
+import com.tomatolive.auth.dto.request.RegisterRequest;
+import com.tomatolive.auth.dto.response.AuthTokenResponse;
+import com.tomatolive.auth.dto.response.AuthUserResponse;
 import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.auth.security.CurrentUserProvider;
 import com.tomatolive.auth.service.AuthService;

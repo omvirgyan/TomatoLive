@@ -1,6 +1,6 @@
 package com.tomatolive.payment.controller;
 
-import com.tomatolive.payment.dto.PaymentWebhookResponse;
+import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.service.PaymentWebhookService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

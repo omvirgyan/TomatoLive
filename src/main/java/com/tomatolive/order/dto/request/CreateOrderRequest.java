@@ -1,4 +1,4 @@
-package com.tomatolive.order.dto;
+package com.tomatolive.order.dto.request;
 
 import java.util.List;
 

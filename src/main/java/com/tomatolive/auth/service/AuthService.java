@@ -1,15 +1,16 @@
 package com.tomatolive.auth.service;
 
-import com.tomatolive.auth.dto.AuthTokenResponse;
-import com.tomatolive.auth.dto.AuthUserResponse;
-import com.tomatolive.auth.dto.LoginRequest;
-import com.tomatolive.auth.dto.RegisterRequest;
+import com.tomatolive.auth.dto.request.LoginRequest;
+import com.tomatolive.auth.dto.request.RegisterRequest;
+import com.tomatolive.auth.dto.response.AuthTokenResponse;
+import com.tomatolive.auth.dto.response.AuthUserResponse;
 import com.tomatolive.auth.security.JwtService;
+import com.tomatolive.auth.transformer.AuthTransformer;
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.common.exception.ForbiddenException;
 import com.tomatolive.common.exception.UnauthorizedException;
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.service.UserService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,15 +23,18 @@ public class AuthService {
 	private final UserService userService;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
+	private final AuthTransformer authTransformer;
 
 	public AuthService(
 			UserService userService,
 			PasswordEncoder passwordEncoder,
-			JwtService jwtService
+			JwtService jwtService,
+			AuthTransformer authTransformer
 	) {
 		this.userService = userService;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
+		this.authTransformer = authTransformer;
 	}
 
 	@Transactional
@@ -52,17 +56,11 @@ public class AuthService {
 		}
 
 		String passwordHash = passwordEncoder.encode(request.password());
-		User user = new User(
-				trimToNull(request.fullName()),
-				normalizedEmail,
-				passwordHash,
-				trimToNull(request.phone()),
-				requestedRole
-		);
+		User user = authTransformer.toUserEntity(request, normalizedEmail, passwordHash, requestedRole);
 
 		try {
 			User saved = userService.save(user);
-			return AuthUserResponse.from(saved);
+			return authTransformer.toAuthUserResponse(saved);
 		} catch (DataIntegrityViolationException ex) {
 			throw new ConflictException(
 					"EMAIL_ALREADY_EXISTS",
@@ -75,7 +73,7 @@ public class AuthService {
 	public AuthTokenResponse login(LoginRequest request) {
 		User user = authenticateUser(request);
 		String token = jwtService.generateToken(user);
-		return new AuthTokenResponse(token, jwtService.getExpirationSeconds(), AuthUserResponse.from(user));
+		return authTransformer.toAuthTokenResponse(token, jwtService.getExpirationSeconds(), user);
 	}
 
 	public String issueTokenForUser(User user) {
@@ -84,7 +82,7 @@ public class AuthService {
 
 	@Transactional(readOnly = true)
 	public AuthUserResponse getCurrentUser(Long userId) {
-		return AuthUserResponse.from(userService.getRequiredById(userId));
+		return authTransformer.toAuthUserResponse(userService.getRequiredById(userId));
 	}
 
 	@Transactional(readOnly = true)
@@ -97,14 +95,6 @@ public class AuthService {
 			throw new UnauthorizedException("INVALID_CREDENTIALS", "Invalid email or password");
 		}
 		return user;
-	}
-
-	private static String trimToNull(String value) {
-		if (value == null) {
-			return null;
-		}
-		String trimmed = value.trim();
-		return trimmed.isEmpty() ? null : trimmed;
 	}
 
 }

@@ -1,4 +1,4 @@
-package com.tomatolive.payment.dto;
+package com.tomatolive.payment.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

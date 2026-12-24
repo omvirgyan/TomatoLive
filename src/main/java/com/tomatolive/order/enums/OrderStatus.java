@@ -1,4 +1,4 @@
-package com.tomatolive.order.entity;
+package com.tomatolive.order.enums;
 
 public enum OrderStatus {
 	PLACED,

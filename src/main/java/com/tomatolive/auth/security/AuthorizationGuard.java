@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 import com.tomatolive.common.exception.ForbiddenException;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import org.springframework.stereotype.Component;
 
 @Component

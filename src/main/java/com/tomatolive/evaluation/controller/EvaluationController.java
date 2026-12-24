@@ -1,7 +1,7 @@
 package com.tomatolive.evaluation.controller;
 
-import com.tomatolive.evaluation.dto.EvalActorsRequest;
-import com.tomatolive.evaluation.dto.EvalActorsResponse;
+import com.tomatolive.evaluation.dto.request.EvalActorsRequest;
+import com.tomatolive.evaluation.dto.response.EvalActorsResponse;
 import com.tomatolive.evaluation.service.EvaluationService;
 import jakarta.validation.Valid;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

@@ -1,4 +1,4 @@
-package com.tomatolive.evaluation.dto;
+package com.tomatolive.evaluation.dto.response;
 
 import java.util.List;
 

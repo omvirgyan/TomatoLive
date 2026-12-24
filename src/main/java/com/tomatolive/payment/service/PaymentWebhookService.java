@@ -6,9 +6,10 @@ import java.util.Optional;
 import com.tomatolive.common.exception.BadRequestException;
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.common.response.ApiErrorResponse.FieldErrorDetail;
-import com.tomatolive.payment.dto.PaymentWebhookPayload;
-import com.tomatolive.payment.dto.PaymentWebhookResponse;
+import com.tomatolive.payment.dto.request.PaymentWebhookPayload;
+import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.entity.PaymentEvent;
+import com.tomatolive.payment.transformer.PaymentWebhookTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,15 +27,18 @@ public class PaymentWebhookService {
 
 	private final WebhookSignatureVerifier signatureVerifier;
 	private final PaymentWebhookTransactionService transactionService;
+	private final PaymentWebhookTransformer webhookTransformer;
 	private final ObjectMapper objectMapper;
 
 	public PaymentWebhookService(
 			WebhookSignatureVerifier signatureVerifier,
 			PaymentWebhookTransactionService transactionService,
+			PaymentWebhookTransformer webhookTransformer,
 			ObjectMapper objectMapper
 	) {
 		this.signatureVerifier = signatureVerifier;
 		this.transactionService = transactionService;
+		this.webhookTransformer = webhookTransformer;
 		this.objectMapper = objectMapper;
 	}
 
@@ -63,7 +67,7 @@ public class PaymentWebhookService {
 			} catch (DataIntegrityViolationException ex) {
 				Optional<PaymentEvent> existing = transactionService.findExistingEvent(eventId);
 				if (existing.isPresent()) {
-					return new PaymentWebhookResponse("duplicate", eventId, existing.get().getOrderId(), null);
+					return webhookTransformer.toDuplicateResponse(eventId, existing.get().getOrderId(), null);
 				}
 				throw ex;
 			} catch (PessimisticLockingFailureException ex) {

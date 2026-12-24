@@ -2,14 +2,14 @@ package com.tomatolive.order.controller;
 
 import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.auth.security.AuthorizationGuard;
-import com.tomatolive.order.dto.CreateOrderRequest;
-import com.tomatolive.order.dto.OrderResponse;
-import com.tomatolive.order.dto.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.request.CreateOrderRequest;
+import com.tomatolive.order.dto.request.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
 import com.tomatolive.order.service.OrderCreationService;
 import com.tomatolive.order.service.OrderCreationService.OrderCreationResult;
 import com.tomatolive.order.service.OrderQueryService;
 import com.tomatolive.order.service.OrderStateService;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

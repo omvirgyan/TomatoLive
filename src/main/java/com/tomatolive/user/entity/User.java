@@ -2,6 +2,7 @@ package com.tomatolive.user.entity;
 
 import java.time.Instant;
 
+import com.tomatolive.user.enums.UserRole;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -1,4 +1,4 @@
-package com.tomatolive.evaluation.dto;
+package com.tomatolive.evaluation.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;

@@ -1,4 +1,4 @@
-package com.tomatolive.auth.dto;
+package com.tomatolive.auth.dto.response;
 
 public record AuthTokenResponse(
 		String token,

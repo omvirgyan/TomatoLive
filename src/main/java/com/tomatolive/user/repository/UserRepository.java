@@ -3,7 +3,7 @@ package com.tomatolive.user.repository;
 import java.util.Optional;
 
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<User, Long> {

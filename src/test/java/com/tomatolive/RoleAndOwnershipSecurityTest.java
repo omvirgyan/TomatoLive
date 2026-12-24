@@ -17,7 +17,7 @@ import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.JwtService;
 import com.tomatolive.common.exception.ForbiddenException;
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

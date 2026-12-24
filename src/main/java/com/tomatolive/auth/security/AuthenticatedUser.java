@@ -1,6 +1,6 @@
 package com.tomatolive.auth.security;
 
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 
 public record AuthenticatedUser(
 		Long userId,

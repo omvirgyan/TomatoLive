@@ -1,20 +1,27 @@
-package com.tomatolive.order.service;
+package com.tomatolive.order.transformer;
 
 import java.util.List;
 
-import com.tomatolive.order.dto.OrderResponse;
-import com.tomatolive.order.dto.OrderResponse.DropCoordinates;
-import com.tomatolive.order.dto.OrderResponse.OrderEventResponse;
-import com.tomatolive.order.dto.OrderResponse.OrderItemResponse;
+import com.tomatolive.order.dto.request.CreateOrderRequest.OrderItemRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
+import com.tomatolive.order.dto.response.OrderResponse.DropCoordinates;
+import com.tomatolive.order.dto.response.OrderResponse.OrderEventResponse;
+import com.tomatolive.order.dto.response.OrderResponse.OrderItemResponse;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.entity.OrderEvent;
 import com.tomatolive.order.entity.OrderItem;
 import org.springframework.stereotype.Component;
 
 @Component
-public class OrderResponseMapper {
+public class OrderTransformer {
 
-	public OrderResponse toResponse(Order order, List<OrderItem> items, List<OrderEvent> events) {
+	public List<OrderItem> toOrderItemEntities(Long orderId, List<OrderItemRequest> requests) {
+		return requests.stream()
+				.map(req -> new OrderItem(orderId, req.name().trim(), req.qty(), req.price()))
+				.toList();
+	}
+
+	public OrderResponse toOrderResponse(Order order, List<OrderItem> items, List<OrderEvent> events) {
 		List<OrderItemResponse> itemDtos = items.stream()
 				.map(i -> new OrderItemResponse(i.getId(), i.getName(), i.getQty(), i.getPrice()))
 				.toList();

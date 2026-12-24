@@ -7,14 +7,15 @@ import java.util.List;
 import java.util.UUID;
 
 import com.tomatolive.auth.service.AuthService;
-import com.tomatolive.evaluation.dto.EvalActorsRequest;
-import com.tomatolive.evaluation.dto.EvalActorsResponse;
-import com.tomatolive.evaluation.dto.EvalActorsResponse.ActorToken;
-import com.tomatolive.evaluation.dto.EvalActorsResponse.RiderActor;
+import com.tomatolive.evaluation.dto.request.EvalActorsRequest;
+import com.tomatolive.evaluation.dto.response.EvalActorsResponse;
+import com.tomatolive.evaluation.dto.response.EvalActorsResponse.ActorToken;
+import com.tomatolive.evaluation.dto.response.EvalActorsResponse.RiderActor;
+import com.tomatolive.evaluation.transformer.EvaluationTransformer;
 import com.tomatolive.restaurant.service.RestaurantService;
 import com.tomatolive.rider.service.RiderService;
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,19 +29,22 @@ public class EvaluationService {
 	private final RiderService riderService;
 	private final AuthService authService;
 	private final PasswordEncoder passwordEncoder;
+	private final EvaluationTransformer evaluationTransformer;
 
 	public EvaluationService(
 			UserService userService,
 			RestaurantService restaurantService,
 			RiderService riderService,
 			AuthService authService,
-			PasswordEncoder passwordEncoder
+			PasswordEncoder passwordEncoder,
+			EvaluationTransformer evaluationTransformer
 	) {
 		this.userService = userService;
 		this.restaurantService = restaurantService;
 		this.riderService = riderService;
 		this.authService = authService;
 		this.passwordEncoder = passwordEncoder;
+		this.evaluationTransformer = evaluationTransformer;
 	}
 
 	@Transactional
@@ -61,7 +65,7 @@ public class EvaluationService {
 			));
 			riderService.create(user.getId(), capacity);
 			String token = authService.issueTokenForUser(user);
-			riders.add(new RiderActor(String.valueOf(user.getId()), token, capacity));
+			riders.add(evaluationTransformer.toRiderActor(user, token, capacity));
 		}
 
 		double baseLat = request.near().lat();
@@ -79,7 +83,7 @@ public class EvaluationService {
 			BigDecimal lng = offsetCoordinate(baseLng, i, false, -180.0, 180.0);
 			restaurantService.create(user.getId(), "Eval Restaurant " + i, lat, lng);
 			String token = authService.issueTokenForUser(user);
-			restaurants.add(new ActorToken(String.valueOf(user.getId()), token));
+			restaurants.add(evaluationTransformer.toActorToken(user, token));
 		}
 
 		List<ActorToken> customers = new ArrayList<>(request.customers());
@@ -92,10 +96,10 @@ public class EvaluationService {
 					UserRole.CUSTOMER
 			));
 			String token = authService.issueTokenForUser(user);
-			customers.add(new ActorToken(String.valueOf(user.getId()), token));
+			customers.add(evaluationTransformer.toActorToken(user, token));
 		}
 
-		return new EvalActorsResponse(riders, restaurants, customers);
+		return evaluationTransformer.toResponse(riders, restaurants, customers);
 	}
 
 	private static BigDecimal offsetCoordinate(double base, int index, boolean isLat, double min, double max) {

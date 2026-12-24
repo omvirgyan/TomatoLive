@@ -6,9 +6,9 @@ import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.common.exception.ForbiddenException;
 import com.tomatolive.order.entity.Order;
-import com.tomatolive.order.entity.OrderStatus;
-import com.tomatolive.order.entity.PaymentStatus;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
+import com.tomatolive.user.enums.UserRole;
 import org.springframework.stereotype.Component;
 
 @Component

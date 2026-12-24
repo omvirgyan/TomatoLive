@@ -1,4 +1,4 @@
-package com.tomatolive.order.dto;
+package com.tomatolive.order.dto.response;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.tomatolive.order.entity.OrderStatus;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 
 public record OrderResponse(
 		Long id,

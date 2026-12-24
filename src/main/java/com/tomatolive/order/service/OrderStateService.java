@@ -2,8 +2,8 @@ package com.tomatolive.order.service;
 
 import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.common.exception.ConflictException;
-import com.tomatolive.order.dto.OrderResponse;
-import com.tomatolive.order.dto.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.request.UpdateOrderStatusRequest;
+import com.tomatolive.order.dto.response.OrderResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.PessimisticLockingFailureException;

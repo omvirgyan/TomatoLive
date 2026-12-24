@@ -1,7 +1,7 @@
 package com.tomatolive.user.service;
 
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;

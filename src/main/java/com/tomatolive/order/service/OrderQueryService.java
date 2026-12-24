@@ -6,16 +6,17 @@ import java.util.Map;
 
 import com.tomatolive.auth.security.AuthorizationGuard;
 import com.tomatolive.common.exception.ResourceNotFoundException;
-import com.tomatolive.order.dto.OrderResponse;
+import com.tomatolive.order.dto.response.OrderResponse;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.entity.OrderEvent;
 import com.tomatolive.order.entity.OrderItem;
-import com.tomatolive.order.entity.OrderStatus;
-import com.tomatolive.order.entity.PaymentStatus;
+import com.tomatolive.order.enums.OrderStatus;
+import com.tomatolive.order.enums.PaymentStatus;
 import com.tomatolive.order.repository.OrderEventRepository;
 import com.tomatolive.order.repository.OrderItemRepository;
 import com.tomatolive.order.repository.OrderRepository;
 import com.tomatolive.order.state.OrderStatusChangedEvent;
+import com.tomatolive.order.transformer.OrderTransformer;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +28,7 @@ public class OrderQueryService {
 	private final OrderItemRepository orderItemRepository;
 	private final OrderEventRepository orderEventRepository;
 	private final AuthorizationGuard authorizationGuard;
-	private final OrderResponseMapper responseMapper;
+	private final OrderTransformer orderTransformer;
 	private final ApplicationEventPublisher eventPublisher;
 
 	public OrderQueryService(
@@ -35,14 +36,14 @@ public class OrderQueryService {
 			OrderItemRepository orderItemRepository,
 			OrderEventRepository orderEventRepository,
 			AuthorizationGuard authorizationGuard,
-			OrderResponseMapper responseMapper,
+			OrderTransformer orderTransformer,
 			ApplicationEventPublisher eventPublisher
 	) {
 		this.orderRepository = orderRepository;
 		this.orderItemRepository = orderItemRepository;
 		this.orderEventRepository = orderEventRepository;
 		this.authorizationGuard = authorizationGuard;
-		this.responseMapper = responseMapper;
+		this.orderTransformer = orderTransformer;
 		this.eventPublisher = eventPublisher;
 	}
 
@@ -59,7 +60,7 @@ public class OrderQueryService {
 
 		List<OrderItem> items = orderItemRepository.findByOrderIdOrderByIdAsc(order.getId());
 		List<OrderEvent> events = orderEventRepository.findByOrderIdOrderByCreatedAtAscIdAsc(order.getId());
-		return responseMapper.toResponse(order, items, events);
+		return orderTransformer.toOrderResponse(order, items, events);
 	}
 
 	/**

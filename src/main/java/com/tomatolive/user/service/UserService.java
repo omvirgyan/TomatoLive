@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.tomatolive.common.exception.ResourceNotFoundException;
 import com.tomatolive.user.entity.User;
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

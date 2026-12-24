@@ -1,6 +1,6 @@
-package com.tomatolive.order.dto;
+package com.tomatolive.order.dto.request;
 
-import com.tomatolive.order.entity.OrderStatus;
+import com.tomatolive.order.enums.OrderStatus;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 

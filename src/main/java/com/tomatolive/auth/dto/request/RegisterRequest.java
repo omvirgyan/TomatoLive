@@ -1,6 +1,6 @@
-package com.tomatolive.auth.dto;
+package com.tomatolive.auth.dto.request;
 
-import com.tomatolive.user.entity.UserRole;
+import com.tomatolive.user.enums.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
