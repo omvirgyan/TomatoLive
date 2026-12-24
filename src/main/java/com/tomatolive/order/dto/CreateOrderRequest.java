@@ -20,8 +20,7 @@ public record CreateOrderRequest(
 
 		@NotEmpty(message = "items must not be empty")
 		@Size(max = 100, message = "items must contain at most 100 entries")
-		@Valid
-		List<OrderItemRequest> items,
+		List<@Valid OrderItemRequest> items,
 
 		@Valid
 		DropLocation drop,
