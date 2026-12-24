@@ -54,3 +54,9 @@ app:
     # Must be provided via PAYMENT_WEBHOOK_SECRET env var / local .env. Never commit real/deployment secrets.
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
     max-timestamp-skew-seconds: ${PAYMENT_WEBHOOK_MAX_SKEW_SECONDS:300}
+  rider:
+    location:
+      geo-key: ${RIDER_GEO_KEY:riders:geo}
+      last-seen-key: ${RIDER_LAST_SEEN_KEY:riders:last_seen}
+      stale-threshold-ms: ${RIDER_STALE_THRESHOLD_MS:60000}
+      cleanup-interval-ms: ${RIDER_CLEANUP_INTERVAL_MS:5000}

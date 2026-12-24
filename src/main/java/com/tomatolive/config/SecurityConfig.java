@@ -4,6 +4,7 @@ import com.tomatolive.auth.security.JwtAuthenticationFilter;
 import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.RestSecurityExceptionHandler;
 import com.tomatolive.payment.service.PaymentWebhookProperties;
+import com.tomatolive.rider.service.RiderLocationProperties;
 import com.tomatolive.user.service.AdminSeedProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -23,7 +24,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({JwtProperties.class, AdminSeedProperties.class, PaymentWebhookProperties.class})
+@EnableConfigurationProperties({
+		JwtProperties.class,
+		AdminSeedProperties.class,
+		PaymentWebhookProperties.class,
+		RiderLocationProperties.class
+})
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
