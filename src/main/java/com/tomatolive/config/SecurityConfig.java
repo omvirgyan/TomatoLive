@@ -3,6 +3,8 @@ package com.tomatolive.config;
 import com.tomatolive.auth.security.JwtAuthenticationFilter;
 import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.RestSecurityExceptionHandler;
+import com.tomatolive.common.outbox.OutboxProperties;
+import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.payment.service.PaymentWebhookProperties;
 import com.tomatolive.rider.service.RiderLocationProperties;
 import com.tomatolive.user.service.AdminSeedProperties;
@@ -28,7 +30,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 		JwtProperties.class,
 		AdminSeedProperties.class,
 		PaymentWebhookProperties.class,
-		RiderLocationProperties.class
+		RiderLocationProperties.class,
+		OutboxProperties.class,
+		DispatchProperties.class
 })
 public class SecurityConfig {
 

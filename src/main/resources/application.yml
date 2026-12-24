@@ -20,6 +20,14 @@ spring:
     port: 5673
     username: ${RABBITMQ_USERNAME:tomato_admin}
     password: ${RABBITMQ_PASSWORD:tomato_rabbit_local_password}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 5
+        concurrency: 2
+        max-concurrency: 3
   data:
     redis:
       url: ${REDIS_URL:redis://localhost:6380}
@@ -60,3 +68,16 @@ app:
       last-seen-key: ${RIDER_LAST_SEEN_KEY:riders:last_seen}
       stale-threshold-ms: ${RIDER_STALE_THRESHOLD_MS:60000}
       cleanup-interval-ms: ${RIDER_CLEANUP_INTERVAL_MS:5000}
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:500}
+    batch-size: ${OUTBOX_BATCH_SIZE:20}
+    confirm-timeout-ms: ${OUTBOX_CONFIRM_TIMEOUT_MS:5000}
+  dispatch:
+    search-radius-km: ${DISPATCH_SEARCH_RADIUS_KM:5.0}
+    search-limit: ${DISPATCH_SEARCH_LIMIT:20}
+    cooldown-seconds: ${DISPATCH_COOLDOWN_SECONDS:120}
+    offer-ttl-ms: ${DISPATCH_OFFER_TTL_MS:30000}
+    retry-delay-ms: ${DISPATCH_RETRY_DELAY_MS:5000}
+    max-retry-attempts: ${DISPATCH_MAX_RETRY_ATTEMPTS:5}
+    sweeper-interval-ms: ${DISPATCH_SWEEPER_INTERVAL_MS:10000}
+    sweeper-ready-grace-seconds: ${DISPATCH_SWEEPER_READY_GRACE_SECONDS:10}
