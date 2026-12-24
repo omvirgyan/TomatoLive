@@ -1,5 +1,7 @@
 package com.tomatolive.order.repository;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import com.tomatolive.order.entity.Order;
@@ -14,5 +16,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select o from Order o where o.id = :id")
 	Optional<Order> findByIdForUpdate(@Param("id") Long id);
+
+	@Query("select o.id from Order o where o.status = 'READY' and o.riderId is null and o.readyAt <= :cutoff order by o.readyAt asc")
+	List<Long> findReadyUnassignedOrderIdsBefore(@Param("cutoff") Instant cutoff);
 
 }

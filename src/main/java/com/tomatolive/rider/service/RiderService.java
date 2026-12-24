@@ -1,5 +1,6 @@
 package com.tomatolive.rider.service;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import com.tomatolive.common.exception.ResourceNotFoundException;
@@ -59,11 +60,51 @@ public class RiderService {
 		if (riderId == null) {
 			return;
 		}
-		Rider rider = riderRepository.findByIdForUpdate(riderId)
-				.orElseThrow(() -> new ResourceNotFoundException("RIDER_NOT_FOUND", "Rider not found"));
+		Rider rider = lockRiderForUpdate(riderId);
 		if (rider.getActiveCount() > 0) {
 			rider.setActiveCount(rider.getActiveCount() - 1);
 			riderRepository.save(rider);
+		}
+	}
+
+	@Transactional
+	public Rider lockRiderForUpdate(Long riderId) {
+		return riderRepository.findByIdForUpdate(riderId)
+				.orElseThrow(() -> new ResourceNotFoundException("RIDER_NOT_FOUND", "Rider not found"));
+	}
+
+	/**
+	 * Atomically reserves one capacity slot in MySQL using conditional SQL update.
+	 * Guarantees active_count + reserved_count <= capacity under parallel dispatch consumers.
+	 */
+	@Transactional
+	public boolean tryReserveCapacitySlot(Long riderId, Instant now) {
+		return riderRepository.tryReserveSlot(riderId, now) == 1;
+	}
+
+	/**
+	 * Converts one reserved slot to an active slot on an already-locked rider (order -> rider -> offer).
+	 */
+	@Transactional
+	public void confirmReservedSlotToActive(Rider lockedRider, Instant now) {
+		if (lockedRider.getReservedCount() <= 0) {
+			throw new IllegalStateException("Rider has no reserved slot to confirm for riderId=" + lockedRider.getId());
+		}
+		lockedRider.setReservedCount(lockedRider.getReservedCount() - 1);
+		lockedRider.setActiveCount(lockedRider.getActiveCount() + 1);
+		lockedRider.setUpdatedAt(now);
+		riderRepository.save(lockedRider);
+	}
+
+	/**
+	 * Releases one reserved slot on an already-locked rider (expiry or cancellation).
+	 */
+	@Transactional
+	public void releaseReservedSlot(Rider lockedRider, Instant now) {
+		if (lockedRider.getReservedCount() > 0) {
+			lockedRider.setReservedCount(lockedRider.getReservedCount() - 1);
+			lockedRider.setUpdatedAt(now);
+			riderRepository.save(lockedRider);
 		}
 	}
 

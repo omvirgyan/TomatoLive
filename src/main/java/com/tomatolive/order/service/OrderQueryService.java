@@ -3,6 +3,7 @@ package com.tomatolive.order.service;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.tomatolive.auth.security.AuthorizationGuard;
 import com.tomatolive.common.exception.ResourceNotFoundException;
@@ -64,13 +65,42 @@ public class OrderQueryService {
 	}
 
 	/**
-	 * Service boundary method for M4 payment module (so payment never accesses OrderRepository directly).
+	 * Service boundary method for M4/M6 modules (so other features never access OrderRepository directly).
 	 * Must be called within an active transaction.
 	 */
 	@Transactional
 	public Order lockOrderForUpdate(Long orderId) {
 		return orderRepository.findByIdForUpdate(orderId)
 				.orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found"));
+	}
+
+	@Transactional
+	public Optional<Order> findOrderForUpdateOptional(Long orderId) {
+		return orderRepository.findByIdForUpdate(orderId);
+	}
+
+	@Transactional
+	public void recordEvent(Long orderId, String type, Map<String, Object> detail, Instant occurredAt) {
+		orderEventRepository.save(new OrderEvent(orderId, type, detail, occurredAt));
+	}
+
+	@Transactional
+	public void assignRiderToLockedOrder(Order lockedOrder, Long riderId, Instant occurredAt) {
+		lockedOrder.setRiderId(riderId);
+		lockedOrder.setUpdatedAt(occurredAt);
+		orderRepository.save(lockedOrder);
+		eventPublisher.publishEvent(new OrderStatusChangedEvent(
+				lockedOrder.getId(),
+				lockedOrder.getStatus(),
+				lockedOrder.getPaymentStatus(),
+				lockedOrder.getRiderId(),
+				occurredAt
+		));
+	}
+
+	@Transactional(readOnly = true)
+	public List<Long> findReadyUnassignedOrderIdsBefore(Instant cutoff) {
+		return orderRepository.findReadyUnassignedOrderIdsBefore(cutoff);
 	}
 
 	/**
