@@ -23,3 +23,25 @@ spring:
   data:
     redis:
       url: ${REDIS_URL:redis://localhost:6380}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_SHOW_DETAILS:always}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    # Must be provided via JWT_SECRET env var / local .env (>= 32 bytes for HS256). Never hardcode.
+    secret: ${JWT_SECRET:}
+    # Short token lifetime in seconds (default: 3600s = 1 hour)
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
