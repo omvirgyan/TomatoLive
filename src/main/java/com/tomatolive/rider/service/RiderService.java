@@ -26,4 +26,21 @@ public class RiderService {
 				.orElseThrow(() -> new ResourceNotFoundException("RIDER_NOT_FOUND", "Rider not found"));
 	}
 
+	/**
+	 * Locks rider row (caller MUST already hold the order row lock to preserve order -> rider lock ordering)
+	 * and decrements active_count safely.
+	 */
+	@Transactional
+	public void releaseActiveSlotForLockedOrder(Long riderId) {
+		if (riderId == null) {
+			return;
+		}
+		Rider rider = riderRepository.findByIdForUpdate(riderId)
+				.orElseThrow(() -> new ResourceNotFoundException("RIDER_NOT_FOUND", "Rider not found"));
+		if (rider.getActiveCount() > 0) {
+			rider.setActiveCount(rider.getActiveCount() - 1);
+			riderRepository.save(rider);
+		}
+	}
+
 }
