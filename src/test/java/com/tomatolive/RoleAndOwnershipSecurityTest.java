@@ -138,6 +138,17 @@ class RoleAndOwnershipSecurityTest {
 				.isInstanceOf(ForbiddenException.class);
 	}
 
+	@Test
+	void evalHookIsDisabledByDefault() throws Exception {
+		HttpResponse<String> response = send(
+				"POST",
+				"/api/eval/actors",
+				null,
+				"{\"riders\":1,\"restaurants\":1,\"customers\":1,\"near\":{\"lat\":28.6139,\"lng\":77.2090},\"rider_capacity\":2}"
+		);
+		assertThat(response.statusCode()).isIn(401, 403, 404);
+	}
+
 	private User createUser(UserRole role) {
 		String uniqueEmail = role.name().toLowerCase() + "-" + UUID.randomUUID() + "@tomatolive.test";
 		User user = new User("Test " + role.name(), uniqueEmail, passwordEncoder.encode("StrongPass123!"), null, role);

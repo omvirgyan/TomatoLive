@@ -49,3 +49,4 @@ app:
     # Must be provided via ADMIN_EMAIL / ADMIN_PASSWORD env vars / local .env. Never hardcode.
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  eval-hooks-enabled: ${EVAL_HOOKS_ENABLED:false}

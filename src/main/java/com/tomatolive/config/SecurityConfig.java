@@ -4,6 +4,7 @@ import com.tomatolive.auth.security.JwtAuthenticationFilter;
 import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.RestSecurityExceptionHandler;
 import com.tomatolive.user.service.AdminSeedProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,13 +27,16 @@ public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 	private final RestSecurityExceptionHandler securityExceptionHandler;
+	private final boolean evalHooksEnabled;
 
 	public SecurityConfig(
 			JwtAuthenticationFilter jwtAuthenticationFilter,
-			RestSecurityExceptionHandler securityExceptionHandler
+			RestSecurityExceptionHandler securityExceptionHandler,
+			@Value("${app.eval-hooks-enabled:false}") boolean evalHooksEnabled
 	) {
 		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
 		this.securityExceptionHandler = securityExceptionHandler;
+		this.evalHooksEnabled = evalHooksEnabled;
 	}
 
 	@Bean
@@ -51,26 +55,29 @@ public class SecurityConfig {
 						.authenticationEntryPoint(securityExceptionHandler)
 						.accessDeniedHandler(securityExceptionHandler)
 				)
-				.authorizeHttpRequests(auth -> auth
-						.requestMatchers(
-								"/actuator/health",
-								"/actuator/health/**",
-								"/docs",
-								"/docs/**",
-								"/swagger-ui/**",
-								"/swagger-ui.html",
-								"/v3/api-docs",
-								"/v3/api-docs/**",
-								"/api/auth/register",
-								"/api/auth/login"
-						).permitAll()
-						.requestMatchers("/api/admin/**").hasRole("ADMIN")
-						.requestMatchers("/api/riders/**").hasRole("RIDER")
-						.requestMatchers("/api/support/**").hasRole("CUSTOMER")
-						.requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
-						.requestMatchers("/api/orders/**").hasAnyRole("CUSTOMER", "RESTAURANT", "RIDER", "ADMIN")
-						.anyRequest().authenticated()
-				)
+				.authorizeHttpRequests(auth -> {
+					auth.requestMatchers(
+							"/actuator/health",
+							"/actuator/health/**",
+							"/docs",
+							"/docs/**",
+							"/swagger-ui/**",
+							"/swagger-ui.html",
+							"/v3/api-docs",
+							"/v3/api-docs/**",
+							"/api/auth/register",
+							"/api/auth/login"
+					).permitAll();
+					if (evalHooksEnabled) {
+						auth.requestMatchers(HttpMethod.POST, "/api/eval/actors").permitAll();
+					}
+					auth.requestMatchers("/api/admin/**").hasRole("ADMIN")
+							.requestMatchers("/api/riders/**").hasRole("RIDER")
+							.requestMatchers("/api/support/**").hasRole("CUSTOMER")
+							.requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
+							.requestMatchers("/api/orders/**").hasAnyRole("CUSTOMER", "RESTAURANT", "RIDER", "ADMIN")
+							.anyRequest().authenticated();
+				})
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 				.build();
 	}
