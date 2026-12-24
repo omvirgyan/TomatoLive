@@ -3,6 +3,7 @@ package com.tomatolive.config;
 import com.tomatolive.auth.security.JwtAuthenticationFilter;
 import com.tomatolive.auth.security.JwtProperties;
 import com.tomatolive.auth.security.RestSecurityExceptionHandler;
+import com.tomatolive.payment.service.PaymentWebhookProperties;
 import com.tomatolive.user.service.AdminSeedProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -22,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({JwtProperties.class, AdminSeedProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, AdminSeedProperties.class, PaymentWebhookProperties.class})
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -68,6 +69,7 @@ public class SecurityConfig {
 							"/api/auth/register",
 							"/api/auth/login"
 					).permitAll();
+					auth.requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll();
 					if (evalHooksEnabled) {
 						auth.requestMatchers(HttpMethod.POST, "/api/eval/actors").permitAll();
 					}

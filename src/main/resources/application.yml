@@ -50,3 +50,7 @@ app:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
   eval-hooks-enabled: ${EVAL_HOOKS_ENABLED:false}
+  payment:
+    # Must be provided via PAYMENT_WEBHOOK_SECRET env var / local .env. Never commit real/deployment secrets.
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+    max-timestamp-skew-seconds: ${PAYMENT_WEBHOOK_MAX_SKEW_SECONDS:300}
