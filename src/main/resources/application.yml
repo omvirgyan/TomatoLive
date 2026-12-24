@@ -20,3 +20,6 @@ spring:
     port: 5673
     username: ${RABBITMQ_USERNAME:tomato_admin}
     password: ${RABBITMQ_PASSWORD:tomato_rabbit_local_password}
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6380}
