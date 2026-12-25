@@ -1,10 +1,12 @@
 package com.tomatolive.order.repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import com.tomatolive.order.entity.Order;
+import com.tomatolive.order.enums.OrderStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -19,5 +21,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 	@Query("select o.id from Order o where o.status = 'READY' and o.riderId is null and o.readyAt <= :cutoff order by o.readyAt asc")
 	List<Long> findReadyUnassignedOrderIdsBefore(@Param("cutoff") Instant cutoff);
+
+	List<Order> findByRiderIdAndStatusIn(Long riderId, Collection<OrderStatus> statuses);
+
+	List<Order> findByStatusInOrderByCreatedAtAsc(Collection<OrderStatus> statuses);
 
 }

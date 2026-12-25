@@ -7,7 +7,9 @@ import com.tomatolive.common.outbox.OutboxProperties;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.payment.service.PaymentWebhookProperties;
 import com.tomatolive.rider.service.RiderLocationProperties;
+import com.tomatolive.tracking.service.TrackingProperties;
 import com.tomatolive.user.service.AdminSeedProperties;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -34,7 +36,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 		PaymentWebhookProperties.class,
 		RiderLocationProperties.class,
 		OutboxProperties.class,
-		DispatchProperties.class
+		DispatchProperties.class,
+		TrackingProperties.class
 })
 public class SecurityConfig {
 
@@ -61,6 +64,7 @@ public class SecurityConfig {
 						.accessDeniedHandler(securityExceptionHandler)
 				)
 				.authorizeHttpRequests(auth -> {
+					auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll();
 					auth.requestMatchers(
 							"/actuator/health",
 							"/actuator/health/**",

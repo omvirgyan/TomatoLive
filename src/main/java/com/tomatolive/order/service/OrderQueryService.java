@@ -89,6 +89,48 @@ public class OrderQueryService {
 		return orderRepository.findReadyUnassignedOrderIdsBefore(cutoff);
 	}
 
+	@Transactional(readOnly = true)
+	public Order getRequiredOrderById(Long orderId) {
+		return orderRepository.findById(orderId)
+				.orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found"));
+	}
+
+	@Transactional(readOnly = true)
+	public Order getAuthorizedOrderEntityForCurrentUser(Long orderId) {
+		Order order = getRequiredOrderById(orderId);
+		authorizationGuard.requireOrderParticipantOrAdmin(
+				order.getCustomerId(),
+				order.getRestaurantId(),
+				order.getRiderId()
+		);
+		return order;
+	}
+
+	@Transactional(readOnly = true)
+	public List<Order> findActiveOrdersByRiderId(Long riderId) {
+		return orderRepository.findByRiderIdAndStatusIn(
+				riderId,
+				List.of(OrderStatus.ACCEPTED, OrderStatus.READY, OrderStatus.PICKED_UP)
+		);
+	}
+
+	@Transactional(readOnly = true)
+	public List<Order> findAllActiveOrders() {
+		return orderRepository.findByStatusInOrderByCreatedAtAsc(
+				List.of(OrderStatus.PLACED, OrderStatus.ACCEPTED, OrderStatus.READY, OrderStatus.PICKED_UP)
+		);
+	}
+
+	@Transactional(readOnly = true)
+	public List<OrderEvent> getOrderEvents(Long orderId) {
+		return orderEventRepository.findByOrderIdOrderByCreatedAtAscIdAsc(orderId);
+	}
+
+	@Transactional(readOnly = true)
+	public List<OrderItem> getOrderItems(Long orderId) {
+		return orderItemRepository.findByOrderIdOrderByIdAsc(orderId);
+	}
+
 	/**
 	 * Service boundary method to mark a locked order PAID (or REFUND_PENDING if already CANCELLED)
 	 * and record the corresponding order_events entry in the caller's transaction.

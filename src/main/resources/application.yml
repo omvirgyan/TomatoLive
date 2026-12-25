@@ -81,3 +81,9 @@ app:
     max-retry-attempts: ${DISPATCH_MAX_RETRY_ATTEMPTS:5}
     sweeper-interval-ms: ${DISPATCH_SWEEPER_INTERVAL_MS:10000}
     sweeper-ready-grace-seconds: ${DISPATCH_SWEEPER_READY_GRACE_SECONDS:10}
+  tracking:
+    road-factor: ${TRACKING_ETA_ROAD_FACTOR:1.3}
+    average-speed-kmh: ${TRACKING_ETA_AVG_SPEED_KMH:20.0}
+    default-prep-time-seconds: ${TRACKING_DEFAULT_PREP_SECONDS:900}
+    heartbeat-interval-ms: ${TRACKING_HEARTBEAT_INTERVAL_MS:15000}
+    sse-timeout-ms: ${TRACKING_SSE_TIMEOUT_MS:300000}
