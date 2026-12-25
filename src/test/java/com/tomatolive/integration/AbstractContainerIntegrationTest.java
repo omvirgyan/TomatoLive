@@ -93,6 +93,13 @@ public abstract class AbstractContainerIntegrationTest {
 	 */
 	protected void resetContainerState() {
 		purgeDispatchQueues();
+		jdbcTemplate.update("DELETE FROM outbox_events");
+		try {
+			Thread.sleep(150L);
+		} catch (InterruptedException ie) {
+			Thread.currentThread().interrupt();
+		}
+		purgeDispatchQueues();
 		flushRedis();
 		jdbcTemplate.update("DELETE FROM offers");
 		jdbcTemplate.update("DELETE FROM outbox_events");

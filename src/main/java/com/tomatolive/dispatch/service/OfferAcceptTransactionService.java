@@ -11,6 +11,7 @@ import com.tomatolive.common.exception.ResourceNotFoundException;
 import com.tomatolive.dispatch.dto.response.OfferAcceptResponse;
 import com.tomatolive.dispatch.entity.Offer;
 import com.tomatolive.dispatch.enums.OfferStatus;
+import com.tomatolive.dispatch.repository.OfferLockTarget;
 import com.tomatolive.dispatch.repository.OfferRepository;
 import com.tomatolive.dispatch.transformer.OfferTransformer;
 import com.tomatolive.order.entity.Order;
@@ -39,16 +40,16 @@ public class OfferAcceptTransactionService {
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public OfferAcceptResponse acceptInNewTransaction(Long riderId, Long offerId) {
-		Offer meta = offerRepository.findById(offerId)
+		OfferLockTarget target = offerRepository.findLockTargetById(offerId)
 				.orElseThrow(() -> new ResourceNotFoundException("OFFER_NOT_FOUND", "Offer not found"));
 
-		if (!Objects.equals(meta.getRiderId(), riderId)) {
+		if (!Objects.equals(target.riderId(), riderId)) {
 			throw new ForbiddenException("OFFER_OWNERSHIP_REQUIRED", "Offer does not belong to this rider");
 		}
 
-		// Lock order: 1. order -> 2. rider -> 3. offer
-		Order order = orderQueryService.lockOrderForUpdate(meta.getOrderId());
-		Rider rider = riderService.lockRiderForUpdate(meta.getRiderId());
+		// Lock order: 1. order -> 2. rider -> 3. offer (Offer entity is loaded ONLY after locks are held)
+		Order order = orderQueryService.lockOrderForUpdate(target.orderId());
+		Rider rider = riderService.lockRiderForUpdate(target.riderId());
 		Offer offer = offerRepository.findByIdForUpdate(offerId)
 				.orElseThrow(() -> new ResourceNotFoundException("OFFER_NOT_FOUND", "Offer not found"));
 

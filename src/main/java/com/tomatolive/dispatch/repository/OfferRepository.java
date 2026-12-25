@@ -19,6 +19,9 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
 	@Query("select o from Offer o where o.id = :id")
 	Optional<Offer> findByIdForUpdate(@Param("id") Long id);
 
+	@Query("select new com.tomatolive.dispatch.repository.OfferLockTarget(o.orderId, o.riderId) from Offer o where o.id = :id")
+	Optional<OfferLockTarget> findLockTargetById(@Param("id") Long id);
+
 	Optional<Offer> findFirstByOrderIdAndStatus(Long orderId, OfferStatus status);
 
 	boolean existsByOrderIdAndStatus(Long orderId, OfferStatus status);

@@ -8,6 +8,7 @@ import java.util.Optional;
 import com.tomatolive.dispatch.entity.Offer;
 import com.tomatolive.dispatch.enums.OfferStatus;
 import com.tomatolive.dispatch.publisher.DispatchOutboxPublisher;
+import com.tomatolive.dispatch.repository.OfferLockTarget;
 import com.tomatolive.dispatch.repository.OfferRepository;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.enums.OrderStatus;
@@ -37,19 +38,19 @@ public class OfferExpiryTransactionService {
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public boolean expireInNewTransaction(Long offerId) {
-		Optional<Offer> metaOpt = offerRepository.findById(offerId);
-		if (metaOpt.isEmpty()) {
+		Optional<OfferLockTarget> targetOpt = offerRepository.findLockTargetById(offerId);
+		if (targetOpt.isEmpty()) {
 			return false;
 		}
-		Offer meta = metaOpt.get();
+		OfferLockTarget target = targetOpt.get();
 
-		// Lock order: 1. order -> 2. rider -> 3. offer
-		Optional<Order> orderOpt = orderQueryService.findOrderForUpdateOptional(meta.getOrderId());
+		// Lock order: 1. order -> 2. rider -> 3. offer (Offer entity is loaded ONLY after locks are held)
+		Optional<Order> orderOpt = orderQueryService.findOrderForUpdateOptional(target.orderId());
 		if (orderOpt.isEmpty()) {
 			return false;
 		}
 		Order order = orderOpt.get();
-		Rider rider = riderService.lockRiderForUpdate(meta.getRiderId());
+		Rider rider = riderService.lockRiderForUpdate(target.riderId());
 		Optional<Offer> offerOpt = offerRepository.findByIdForUpdate(offerId);
 		if (offerOpt.isEmpty()) {
 			return false;

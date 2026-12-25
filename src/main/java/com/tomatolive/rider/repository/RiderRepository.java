@@ -1,7 +1,9 @@
 package com.tomatolive.rider.repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 import com.tomatolive.rider.entity.Rider;
 import jakarta.persistence.LockModeType;
@@ -16,6 +18,9 @@ public interface RiderRepository extends JpaRepository<Rider, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select r from Rider r where r.id = :id")
 	Optional<Rider> findByIdForUpdate(@Param("id") Long id);
+
+	@Query("select r.id from Rider r where r.id in :riderIds and (r.activeCount + r.reservedCount) < r.capacity")
+	Set<Long> findAvailableRiderIds(@Param("riderIds") Collection<Long> riderIds);
 
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("update Rider r set r.reservedCount = r.reservedCount + 1, r.updatedAt = :now "

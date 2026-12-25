@@ -1,7 +1,9 @@
 package com.tomatolive.rider.service;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 import com.tomatolive.common.exception.ResourceNotFoundException;
 import com.tomatolive.rider.dto.response.RiderProfileResponse;
@@ -63,6 +65,14 @@ public class RiderService {
 	public Rider lockRiderForUpdate(Long riderId) {
 		return riderRepository.findByIdForUpdate(riderId)
 				.orElseThrow(() -> new ResourceNotFoundException("RIDER_NOT_FOUND", "Rider not found"));
+	}
+
+	@Transactional(readOnly = true)
+	public Set<Long> findAvailableRiderIds(Collection<Long> riderIds) {
+		if (riderIds == null || riderIds.isEmpty()) {
+			return Set.of();
+		}
+		return riderRepository.findAvailableRiderIds(riderIds);
 	}
 
 	/**

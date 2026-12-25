@@ -36,9 +36,8 @@ public class PaymentWebhookTransactionService {
 		// 1. Lock order row FIRST so parallel webhooks for the same order serialize cleanly
 		Order order = orderQueryService.lockOrderForUpdate(orderId);
 
-		// 2. Locking read on payment_events sees latest committed row even under InnoDB REPEATABLE_READ
-		Optional<PaymentEvent> existing = paymentEventRepository.findByEventIdForUpdate(eventId);
-		if (existing.isPresent()) {
+		// 2. Non-locking duplicate check avoids InnoDB gap locks on missing event_id keys
+		if (paymentEventRepository.existsById(eventId)) {
 			return webhookTransformer.toDuplicateResponse(eventId, order.getId(), order.getPaymentStatus());
 		}
 
@@ -52,8 +51,12 @@ public class PaymentWebhookTransactionService {
 
 		Instant now = clock.instant();
 
-		// 4. Insert unique payment event and update order payment status in ONE transaction
-		paymentEventRepository.saveAndFlush(new PaymentEvent(eventId, order.getId(), eventType, amount, now));
+		// 4. Atomic PK-guarded insert without gap locks; returns 0 if concurrent transaction already committed event_id
+		int inserted = paymentEventRepository.insertIgnore(eventId, order.getId(), eventType, amount, now);
+		if (inserted == 0) {
+			return webhookTransformer.toDuplicateResponse(eventId, order.getId(), order.getPaymentStatus());
+		}
+
 		PaymentStatus updatedPaymentStatus = orderQueryService.applySucceededPaymentToLockedOrder(
 				order,
 				eventId,
