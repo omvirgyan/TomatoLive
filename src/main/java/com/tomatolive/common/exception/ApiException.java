@@ -3,8 +3,10 @@ package com.tomatolive.common.exception;
 import java.util.List;
 
 import com.tomatolive.common.response.ApiErrorResponse.FieldErrorDetail;
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
+@Getter
 public class ApiException extends RuntimeException {
 
 	private final HttpStatus status;
@@ -20,18 +22,6 @@ public class ApiException extends RuntimeException {
 		this.status = status;
 		this.code = code;
 		this.details = details == null ? List.of() : List.copyOf(details);
-	}
-
-	public HttpStatus getStatus() {
-		return status;
-	}
-
-	public String getCode() {
-		return code;
-	}
-
-	public List<FieldErrorDetail> getDetails() {
-		return details;
 	}
 
 }

@@ -10,18 +10,19 @@ import com.tomatolive.payment.dto.request.PaymentWebhookPayload;
 import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.entity.PaymentEvent;
 import com.tomatolive.payment.transformer.PaymentWebhookTransformer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class PaymentWebhookService {
 
-	private static final Logger log = LoggerFactory.getLogger(PaymentWebhookService.class);
 	private static final String SUPPORTED_EVENT_TYPE = "payment.succeeded";
 	private static final int MAX_LOCK_RETRIES = 3;
 
@@ -29,18 +30,6 @@ public class PaymentWebhookService {
 	private final PaymentWebhookTransactionService transactionService;
 	private final PaymentWebhookTransformer webhookTransformer;
 	private final ObjectMapper objectMapper;
-
-	public PaymentWebhookService(
-			WebhookSignatureVerifier signatureVerifier,
-			PaymentWebhookTransactionService transactionService,
-			PaymentWebhookTransformer webhookTransformer,
-			ObjectMapper objectMapper
-	) {
-		this.signatureVerifier = signatureVerifier;
-		this.transactionService = transactionService;
-		this.webhookTransformer = webhookTransformer;
-		this.objectMapper = objectMapper;
-	}
 
 	public PaymentWebhookResponse handleWebhook(String signatureHeader, byte[] rawBody) {
 		// 1. Verify HMAC-SHA256 over exact raw bytes BEFORE parsing JSON

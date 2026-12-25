@@ -13,28 +13,18 @@ import com.tomatolive.order.service.OrderQueryService;
 import com.tomatolive.order.state.OrderCancellationOfferHook;
 import com.tomatolive.rider.entity.Rider;
 import com.tomatolive.rider.service.RiderService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@RequiredArgsConstructor
 public class DispatchCancellationHook implements OrderCancellationOfferHook {
 
 	private final OfferRepository offerRepository;
 	private final RiderService riderService;
 	private final OrderQueryService orderQueryService;
 	private final Clock clock;
-
-	public DispatchCancellationHook(
-			OfferRepository offerRepository,
-			RiderService riderService,
-			OrderQueryService orderQueryService,
-			Clock clock
-	) {
-		this.offerRepository = offerRepository;
-		this.riderService = riderService;
-		this.orderQueryService = orderQueryService;
-		this.clock = clock;
-	}
 
 	/**
 	 * Invoked inside OrderStateTransactionService while the order row lock is ALREADY held.

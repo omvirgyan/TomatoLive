@@ -13,10 +13,12 @@ import com.tomatolive.common.response.ApiErrorResponse.FieldErrorDetail;
 import com.tomatolive.order.dto.request.CreateOrderRequest;
 import com.tomatolive.order.dto.request.CreateOrderRequest.OrderItemRequest;
 import com.tomatolive.order.dto.response.OrderResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class OrderCreationService {
 
 	private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 128;
@@ -24,14 +26,6 @@ public class OrderCreationService {
 
 	private final OrderCreationTransactionService transactionService;
 	private final CanonicalRequestHasher requestHasher;
-
-	public OrderCreationService(
-			OrderCreationTransactionService transactionService,
-			CanonicalRequestHasher requestHasher
-	) {
-		this.transactionService = transactionService;
-		this.requestHasher = requestHasher;
-	}
 
 	public OrderCreationResult createOrder(
 			AuthenticatedUser customer,

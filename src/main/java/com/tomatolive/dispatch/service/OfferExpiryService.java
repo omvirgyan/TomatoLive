@@ -1,21 +1,18 @@
 package com.tomatolive.dispatch.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class OfferExpiryService {
 
-	private static final Logger log = LoggerFactory.getLogger(OfferExpiryService.class);
 	private static final int MAX_LOCK_RETRIES = 3;
 
 	private final OfferExpiryTransactionService transactionService;
-
-	public OfferExpiryService(OfferExpiryTransactionService transactionService) {
-		this.transactionService = transactionService;
-	}
 
 	public boolean expireOffer(Long offerId) {
 		for (int attempt = 1; attempt <= MAX_LOCK_RETRIES; attempt++) {

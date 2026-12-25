@@ -7,6 +7,7 @@ import com.tomatolive.rider.dto.response.RiderProfileResponse;
 import com.tomatolive.rider.service.RiderLocationService;
 import com.tomatolive.rider.service.RiderService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,21 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/riders")
+@RequiredArgsConstructor
 public class RiderController {
 
 	private final RiderService riderService;
 	private final RiderLocationService riderLocationService;
 	private final AuthorizationGuard authorizationGuard;
-
-	public RiderController(
-			RiderService riderService,
-			RiderLocationService riderLocationService,
-			AuthorizationGuard authorizationGuard
-	) {
-		this.riderService = riderService;
-		this.riderLocationService = riderLocationService;
-		this.authorizationGuard = authorizationGuard;
-	}
 
 	@GetMapping("/{id}")
 	public ResponseEntity<RiderProfileResponse> getProfile(@PathVariable Long id) {

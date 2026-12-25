@@ -4,22 +4,19 @@ import com.tomatolive.auth.security.AuthenticatedUser;
 import com.tomatolive.common.exception.ConflictException;
 import com.tomatolive.order.dto.request.UpdateOrderStatusRequest;
 import com.tomatolive.order.dto.response.OrderResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class OrderStateService {
 
-	private static final Logger log = LoggerFactory.getLogger(OrderStateService.class);
 	private static final int MAX_DEADLOCK_ATTEMPTS = 3;
 
 	private final OrderStateTransactionService transactionService;
-
-	public OrderStateService(OrderStateTransactionService transactionService) {
-		this.transactionService = transactionService;
-	}
 
 	public OrderResponse transitionStatus(
 			Long orderId,

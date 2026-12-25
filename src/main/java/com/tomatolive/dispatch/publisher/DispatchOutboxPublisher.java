@@ -8,18 +8,15 @@ import com.tomatolive.config.RabbitMqConfig;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.state.OrderReadyOutboxHook;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class DispatchOutboxPublisher implements OrderReadyOutboxHook {
 
 	private final OutboxService outboxService;
 	private final DispatchProperties dispatchProperties;
-
-	public DispatchOutboxPublisher(OutboxService outboxService, DispatchProperties dispatchProperties) {
-		this.outboxService = outboxService;
-		this.dispatchProperties = dispatchProperties;
-	}
 
 	@Override
 	public void onOrderReady(Order order) {

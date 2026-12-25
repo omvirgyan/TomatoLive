@@ -18,11 +18,13 @@ import com.tomatolive.order.repository.OrderItemRepository;
 import com.tomatolive.order.repository.OrderRepository;
 import com.tomatolive.order.state.OrderStatusChangedEvent;
 import com.tomatolive.order.transformer.OrderTransformer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OrderQueryService {
 
 	private final OrderRepository orderRepository;
@@ -31,22 +33,6 @@ public class OrderQueryService {
 	private final AuthorizationGuard authorizationGuard;
 	private final OrderTransformer orderTransformer;
 	private final ApplicationEventPublisher eventPublisher;
-
-	public OrderQueryService(
-			OrderRepository orderRepository,
-			OrderItemRepository orderItemRepository,
-			OrderEventRepository orderEventRepository,
-			AuthorizationGuard authorizationGuard,
-			OrderTransformer orderTransformer,
-			ApplicationEventPublisher eventPublisher
-	) {
-		this.orderRepository = orderRepository;
-		this.orderItemRepository = orderItemRepository;
-		this.orderEventRepository = orderEventRepository;
-		this.authorizationGuard = authorizationGuard;
-		this.orderTransformer = orderTransformer;
-		this.eventPublisher = eventPublisher;
-	}
 
 	@Transactional(readOnly = true)
 	public OrderResponse getOrderForCurrentUser(Long orderId) {

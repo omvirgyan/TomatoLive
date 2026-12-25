@@ -2,29 +2,17 @@ package com.tomatolive.payment.service;
 
 import java.nio.charset.StandardCharsets;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Getter
+@Setter
 @ConfigurationProperties(prefix = "app.payment")
 public class PaymentWebhookProperties {
 
 	private String webhookSecret;
 	private long maxTimestampSkewSeconds = 300L;
-
-	public String getWebhookSecret() {
-		return webhookSecret;
-	}
-
-	public void setWebhookSecret(String webhookSecret) {
-		this.webhookSecret = webhookSecret;
-	}
-
-	public long getMaxTimestampSkewSeconds() {
-		return maxTimestampSkewSeconds;
-	}
-
-	public void setMaxTimestampSkewSeconds(long maxTimestampSkewSeconds) {
-		this.maxTimestampSkewSeconds = maxTimestampSkewSeconds;
-	}
 
 	public byte[] getValidatedSecretBytes() {
 		if (webhookSecret == null || webhookSecret.isBlank()) {

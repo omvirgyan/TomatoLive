@@ -12,30 +12,20 @@ import com.tomatolive.common.exception.UnauthorizedException;
 import com.tomatolive.user.entity.User;
 import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
 	private final UserService userService;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 	private final AuthTransformer authTransformer;
-
-	public AuthService(
-			UserService userService,
-			PasswordEncoder passwordEncoder,
-			JwtService jwtService,
-			AuthTransformer authTransformer
-	) {
-		this.userService = userService;
-		this.passwordEncoder = passwordEncoder;
-		this.jwtService = jwtService;
-		this.authTransformer = authTransformer;
-	}
 
 	@Transactional
 	public AuthUserResponse register(RegisterRequest request) {

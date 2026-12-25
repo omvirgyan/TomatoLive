@@ -18,11 +18,13 @@ import com.tomatolive.order.enums.OrderStatus;
 import com.tomatolive.order.service.OrderQueryService;
 import com.tomatolive.rider.entity.Rider;
 import com.tomatolive.rider.service.RiderService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OfferAcceptTransactionService {
 
 	private final OfferRepository offerRepository;
@@ -30,20 +32,6 @@ public class OfferAcceptTransactionService {
 	private final RiderService riderService;
 	private final OfferTransformer offerTransformer;
 	private final Clock clock;
-
-	public OfferAcceptTransactionService(
-			OfferRepository offerRepository,
-			OrderQueryService orderQueryService,
-			RiderService riderService,
-			OfferTransformer offerTransformer,
-			Clock clock
-	) {
-		this.offerRepository = offerRepository;
-		this.orderQueryService = orderQueryService;
-		this.riderService = riderService;
-		this.offerTransformer = offerTransformer;
-		this.clock = clock;
-	}
 
 	/**
 	 * Accepts an offer with strict lock order: order -> rider -> offer.

@@ -9,25 +9,17 @@ import com.tomatolive.rider.entity.Rider;
 import com.tomatolive.rider.repository.RiderRepository;
 import com.tomatolive.rider.service.RiderLocationService.LiveRiderLocation;
 import com.tomatolive.rider.transformer.RiderTransformer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class RiderService {
 
 	private final RiderRepository riderRepository;
 	private final RiderLocationService riderLocationService;
 	private final RiderTransformer riderTransformer;
-
-	public RiderService(
-			RiderRepository riderRepository,
-			RiderLocationService riderLocationService,
-			RiderTransformer riderTransformer
-	) {
-		this.riderRepository = riderRepository;
-		this.riderLocationService = riderLocationService;
-		this.riderTransformer = riderTransformer;
-	}
 
 	@Transactional
 	public Rider create(Long userId, int capacity) {

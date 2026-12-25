@@ -17,11 +17,13 @@ import com.tomatolive.rider.service.RiderService;
 import com.tomatolive.user.entity.User;
 import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class EvaluationService {
 
 	private final UserService userService;
@@ -30,22 +32,6 @@ public class EvaluationService {
 	private final AuthService authService;
 	private final PasswordEncoder passwordEncoder;
 	private final EvaluationTransformer evaluationTransformer;
-
-	public EvaluationService(
-			UserService userService,
-			RestaurantService restaurantService,
-			RiderService riderService,
-			AuthService authService,
-			PasswordEncoder passwordEncoder,
-			EvaluationTransformer evaluationTransformer
-	) {
-		this.userService = userService;
-		this.restaurantService = restaurantService;
-		this.riderService = riderService;
-		this.authService = authService;
-		this.passwordEncoder = passwordEncoder;
-		this.evaluationTransformer = evaluationTransformer;
-	}
 
 	@Transactional
 	public EvalActorsResponse createActors(EvalActorsRequest request) {

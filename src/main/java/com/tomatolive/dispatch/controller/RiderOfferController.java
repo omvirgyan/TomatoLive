@@ -7,6 +7,7 @@ import com.tomatolive.dispatch.dto.response.OfferAcceptResponse;
 import com.tomatolive.dispatch.dto.response.OfferResponse;
 import com.tomatolive.dispatch.service.OfferAcceptService;
 import com.tomatolive.dispatch.service.OfferQueryService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,21 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/riders/{id}/offers")
+@RequiredArgsConstructor
 public class RiderOfferController {
 
 	private final OfferQueryService offerQueryService;
 	private final OfferAcceptService offerAcceptService;
 	private final AuthorizationGuard authorizationGuard;
-
-	public RiderOfferController(
-			OfferQueryService offerQueryService,
-			OfferAcceptService offerAcceptService,
-			AuthorizationGuard authorizationGuard
-	) {
-		this.offerQueryService = offerQueryService;
-		this.offerAcceptService = offerAcceptService;
-		this.authorizationGuard = authorizationGuard;
-	}
 
 	@GetMapping
 	public ResponseEntity<List<OfferResponse>> getPendingOffers(@PathVariable Long id) {

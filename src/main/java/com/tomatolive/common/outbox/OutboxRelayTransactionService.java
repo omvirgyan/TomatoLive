@@ -6,8 +6,8 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import com.tomatolive.config.RabbitMqConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
@@ -17,30 +17,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class OutboxRelayTransactionService {
-
-	private static final Logger log = LoggerFactory.getLogger(OutboxRelayTransactionService.class);
 
 	private final OutboxEventRepository outboxEventRepository;
 	private final RabbitTemplate rabbitTemplate;
 	private final OutboxProperties properties;
 	private final ObjectMapper objectMapper;
 	private final Clock clock;
-
-	public OutboxRelayTransactionService(
-			OutboxEventRepository outboxEventRepository,
-			RabbitTemplate rabbitTemplate,
-			OutboxProperties properties,
-			ObjectMapper objectMapper,
-			Clock clock
-	) {
-		this.outboxEventRepository = outboxEventRepository;
-		this.rabbitTemplate = rabbitTemplate;
-		this.properties = properties;
-		this.objectMapper = objectMapper;
-		this.clock = clock;
-	}
 
 	@Transactional
 	public int publishNextBatch() {

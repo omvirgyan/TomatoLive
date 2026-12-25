@@ -7,17 +7,15 @@ import com.tomatolive.common.exception.ResourceNotFoundException;
 import com.tomatolive.user.entity.User;
 import com.tomatolive.user.enums.UserRole;
 import com.tomatolive.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
 	private final UserRepository userRepository;
-
-	public UserService(UserRepository userRepository) {
-		this.userRepository = userRepository;
-	}
 
 	@Transactional(readOnly = true)
 	public Optional<User> findByEmail(String email) {

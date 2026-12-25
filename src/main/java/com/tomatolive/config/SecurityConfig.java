@@ -8,6 +8,7 @@ import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.payment.service.PaymentWebhookProperties;
 import com.tomatolive.rider.service.RiderLocationProperties;
 import com.tomatolive.user.service.AdminSeedProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -26,6 +27,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@RequiredArgsConstructor
 @EnableConfigurationProperties({
 		JwtProperties.class,
 		AdminSeedProperties.class,
@@ -38,17 +40,9 @@ public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 	private final RestSecurityExceptionHandler securityExceptionHandler;
-	private final boolean evalHooksEnabled;
 
-	public SecurityConfig(
-			JwtAuthenticationFilter jwtAuthenticationFilter,
-			RestSecurityExceptionHandler securityExceptionHandler,
-			@Value("${app.eval-hooks-enabled:false}") boolean evalHooksEnabled
-	) {
-		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-		this.securityExceptionHandler = securityExceptionHandler;
-		this.evalHooksEnabled = evalHooksEnabled;
-	}
+	@Value("${app.eval-hooks-enabled:false}")
+	private boolean evalHooksEnabled;
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {

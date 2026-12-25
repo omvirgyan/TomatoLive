@@ -12,29 +12,19 @@ import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.entity.PaymentEvent;
 import com.tomatolive.payment.repository.PaymentEventRepository;
 import com.tomatolive.payment.transformer.PaymentWebhookTransformer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentWebhookTransactionService {
 
 	private final PaymentEventRepository paymentEventRepository;
 	private final OrderQueryService orderQueryService;
 	private final PaymentWebhookTransformer webhookTransformer;
 	private final Clock clock;
-
-	public PaymentWebhookTransactionService(
-			PaymentEventRepository paymentEventRepository,
-			OrderQueryService orderQueryService,
-			PaymentWebhookTransformer webhookTransformer,
-			Clock clock
-	) {
-		this.paymentEventRepository = paymentEventRepository;
-		this.orderQueryService = orderQueryService;
-		this.webhookTransformer = webhookTransformer;
-		this.clock = clock;
-	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public PaymentWebhookResponse applyPaymentInNewTransaction(

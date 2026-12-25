@@ -24,6 +24,7 @@ import com.tomatolive.order.state.OrderStateMachine;
 import com.tomatolive.order.state.OrderStatusChangedEvent;
 import com.tomatolive.order.transformer.OrderTransformer;
 import com.tomatolive.rider.service.RiderService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OrderStateTransactionService {
 
 	private static final long DEFAULT_PROMISED_ETA_SECONDS = 35L * 60L;
@@ -45,30 +47,6 @@ public class OrderStateTransactionService {
 	private final ObjectProvider<OrderCancellationOfferHook> cancellationOfferHookProvider;
 	private final ApplicationEventPublisher eventPublisher;
 	private final Clock clock;
-
-	public OrderStateTransactionService(
-			OrderRepository orderRepository,
-			OrderItemRepository orderItemRepository,
-			OrderEventRepository orderEventRepository,
-			OrderStateMachine stateMachine,
-			RiderService riderService,
-			OrderTransformer orderTransformer,
-			ObjectProvider<OrderReadyOutboxHook> readyOutboxHookProvider,
-			ObjectProvider<OrderCancellationOfferHook> cancellationOfferHookProvider,
-			ApplicationEventPublisher eventPublisher,
-			Clock clock
-	) {
-		this.orderRepository = orderRepository;
-		this.orderItemRepository = orderItemRepository;
-		this.orderEventRepository = orderEventRepository;
-		this.stateMachine = stateMachine;
-		this.riderService = riderService;
-		this.orderTransformer = orderTransformer;
-		this.readyOutboxHookProvider = readyOutboxHookProvider;
-		this.cancellationOfferHookProvider = cancellationOfferHookProvider;
-		this.eventPublisher = eventPublisher;
-		this.clock = clock;
-	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public OrderResponse transitionInNewTransaction(

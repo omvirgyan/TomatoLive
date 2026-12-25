@@ -2,32 +2,22 @@ package com.tomatolive.user.service;
 
 import com.tomatolive.user.entity.User;
 import com.tomatolive.user.enums.UserRole;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class AdminSeeder implements ApplicationRunner {
-
-	private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
 
 	private final AdminSeedProperties properties;
 	private final UserService userService;
 	private final PasswordEncoder passwordEncoder;
-
-	public AdminSeeder(
-			AdminSeedProperties properties,
-			UserService userService,
-			PasswordEncoder passwordEncoder
-	) {
-		this.properties = properties;
-		this.userService = userService;
-		this.passwordEncoder = passwordEncoder;
-	}
 
 	@Override
 	public void run(ApplicationArguments args) {

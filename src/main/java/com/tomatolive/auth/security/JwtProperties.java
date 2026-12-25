@@ -2,29 +2,17 @@ package com.tomatolive.auth.security;
 
 import java.nio.charset.StandardCharsets;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Getter
+@Setter
 @ConfigurationProperties(prefix = "app.jwt")
 public class JwtProperties {
 
 	private String secret;
 	private long expirationSeconds = 3600L;
-
-	public String getSecret() {
-		return secret;
-	}
-
-	public void setSecret(String secret) {
-		this.secret = secret;
-	}
-
-	public long getExpirationSeconds() {
-		return expirationSeconds;
-	}
-
-	public void setExpirationSeconds(long expirationSeconds) {
-		this.expirationSeconds = expirationSeconds;
-	}
 
 	public byte[] getValidatedSecretBytes() {
 		if (secret == null || secret.isBlank()) {

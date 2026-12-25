@@ -2,6 +2,7 @@ package com.tomatolive.payment.controller;
 
 import com.tomatolive.payment.dto.response.PaymentWebhookResponse;
 import com.tomatolive.payment.service.PaymentWebhookService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -11,13 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/payments")
+@RequiredArgsConstructor
 public class PaymentWebhookController {
 
 	private final PaymentWebhookService paymentWebhookService;
-
-	public PaymentWebhookController(PaymentWebhookService paymentWebhookService) {
-		this.paymentWebhookService = paymentWebhookService;
-	}
 
 	@PostMapping("/webhook")
 	public ResponseEntity<PaymentWebhookResponse> handleWebhook(

@@ -10,16 +10,16 @@ import com.tomatolive.dispatch.repository.OfferRepository;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.dispatch.service.OfferExpiryService;
 import com.tomatolive.order.service.OrderQueryService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class DispatchSafetySweeper {
-
-	private static final Logger log = LoggerFactory.getLogger(DispatchSafetySweeper.class);
 
 	private final OfferRepository offerRepository;
 	private final OfferExpiryService offerExpiryService;
@@ -28,24 +28,6 @@ public class DispatchSafetySweeper {
 	private final DispatchProperties properties;
 	private final TransactionTemplate transactionTemplate;
 	private final Clock clock;
-
-	public DispatchSafetySweeper(
-			OfferRepository offerRepository,
-			OfferExpiryService offerExpiryService,
-			OrderQueryService orderQueryService,
-			DispatchOutboxPublisher outboxPublisher,
-			DispatchProperties properties,
-			TransactionTemplate transactionTemplate,
-			Clock clock
-	) {
-		this.offerRepository = offerRepository;
-		this.offerExpiryService = offerExpiryService;
-		this.orderQueryService = orderQueryService;
-		this.outboxPublisher = outboxPublisher;
-		this.properties = properties;
-		this.transactionTemplate = transactionTemplate;
-		this.clock = clock;
-	}
 
 	/**
 	 * 10-second safety sweeper recovering:

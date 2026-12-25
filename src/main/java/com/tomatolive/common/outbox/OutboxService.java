@@ -3,19 +3,16 @@ package com.tomatolive.common.outbox;
 import java.time.Clock;
 import java.util.Map;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OutboxService {
 
 	private final OutboxEventRepository outboxEventRepository;
 	private final Clock clock;
-
-	public OutboxService(OutboxEventRepository outboxEventRepository, Clock clock) {
-		this.outboxEventRepository = outboxEventRepository;
-		this.clock = clock;
-	}
 
 	/**
 	 * Persists an outbox event inside the caller's active MySQL transaction so DB state and

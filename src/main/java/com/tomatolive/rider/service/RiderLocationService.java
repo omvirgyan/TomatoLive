@@ -11,8 +11,8 @@ import com.tomatolive.common.exception.BadRequestException;
 import com.tomatolive.common.exception.ServiceUnavailableException;
 import com.tomatolive.rider.dto.response.RiderLocationResponse;
 import com.tomatolive.rider.transformer.RiderTransformer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.geo.Distance;
@@ -27,30 +27,16 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.domain.geo.GeoReference;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class RiderLocationService {
-
-	private static final Logger log = LoggerFactory.getLogger(RiderLocationService.class);
 
 	private final StringRedisTemplate redisTemplate;
 	private final RiderLocationProperties properties;
 	private final RiderTransformer riderTransformer;
 	private final ApplicationEventPublisher eventPublisher;
 	private final Clock clock;
-
-	public RiderLocationService(
-			StringRedisTemplate redisTemplate,
-			RiderLocationProperties properties,
-			RiderTransformer riderTransformer,
-			ApplicationEventPublisher eventPublisher,
-			Clock clock
-	) {
-		this.redisTemplate = redisTemplate;
-		this.properties = properties;
-		this.riderTransformer = riderTransformer;
-		this.eventPublisher = eventPublisher;
-		this.clock = clock;
-	}
 
 	/**
 	 * Updates rider coordinates in Redis GEO (longitude first, then latitude) and last-seen epoch ms in sorted set.

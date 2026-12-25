@@ -17,9 +17,11 @@ import com.nimbusds.jwt.SignedJWT;
 import com.tomatolive.common.exception.UnauthorizedException;
 import com.tomatolive.user.entity.User;
 import com.tomatolive.user.enums.UserRole;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
 	private static final String ISSUER = "tomato-live";
@@ -28,11 +30,6 @@ public class JwtService {
 
 	private final JwtProperties jwtProperties;
 	private final Clock clock;
-
-	public JwtService(JwtProperties jwtProperties, Clock clock) {
-		this.jwtProperties = jwtProperties;
-		this.clock = clock;
-	}
 
 	public String generateToken(User user) {
 		return generateToken(user.getId(), user.getRole(), user.getEmail());

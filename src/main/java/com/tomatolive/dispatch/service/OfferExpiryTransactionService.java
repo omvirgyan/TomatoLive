@@ -14,36 +14,22 @@ import com.tomatolive.order.enums.OrderStatus;
 import com.tomatolive.order.service.OrderQueryService;
 import com.tomatolive.rider.entity.Rider;
 import com.tomatolive.rider.service.RiderService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class OfferExpiryTransactionService {
-
-	private static final Logger log = LoggerFactory.getLogger(OfferExpiryTransactionService.class);
 
 	private final OfferRepository offerRepository;
 	private final OrderQueryService orderQueryService;
 	private final RiderService riderService;
 	private final DispatchOutboxPublisher outboxPublisher;
 	private final Clock clock;
-
-	public OfferExpiryTransactionService(
-			OfferRepository offerRepository,
-			OrderQueryService orderQueryService,
-			RiderService riderService,
-			DispatchOutboxPublisher outboxPublisher,
-			Clock clock
-	) {
-		this.offerRepository = offerRepository;
-		this.orderQueryService = orderQueryService;
-		this.riderService = riderService;
-		this.outboxPublisher = outboxPublisher;
-		this.clock = clock;
-	}
 
 	/**
 	 * Expires an overdue PENDING offer using the EXACT same lock order as accept:

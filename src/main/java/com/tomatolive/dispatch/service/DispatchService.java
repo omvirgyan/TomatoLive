@@ -20,15 +20,15 @@ import com.tomatolive.restaurant.service.RestaurantService;
 import com.tomatolive.rider.service.RiderLocationService;
 import com.tomatolive.rider.service.RiderLocationService.NearbyRiderCandidate;
 import com.tomatolive.rider.service.RiderService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class DispatchService {
-
-	private static final Logger log = LoggerFactory.getLogger(DispatchService.class);
 
 	private final OrderQueryService orderQueryService;
 	private final RestaurantService restaurantService;
@@ -38,26 +38,6 @@ public class DispatchService {
 	private final DispatchOutboxPublisher outboxPublisher;
 	private final DispatchProperties properties;
 	private final Clock clock;
-
-	public DispatchService(
-			OrderQueryService orderQueryService,
-			RestaurantService restaurantService,
-			RiderService riderService,
-			RiderLocationService riderLocationService,
-			OfferRepository offerRepository,
-			DispatchOutboxPublisher outboxPublisher,
-			DispatchProperties properties,
-			Clock clock
-	) {
-		this.orderQueryService = orderQueryService;
-		this.restaurantService = restaurantService;
-		this.riderService = riderService;
-		this.riderLocationService = riderLocationService;
-		this.offerRepository = offerRepository;
-		this.outboxPublisher = outboxPublisher;
-		this.properties = properties;
-		this.clock = clock;
-	}
 
 	/**
 	 * Executes the Guide Section 11 dispatch algorithm inside a single MySQL transaction:

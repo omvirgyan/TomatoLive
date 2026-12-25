@@ -5,17 +5,15 @@ import java.math.BigDecimal;
 import com.tomatolive.common.exception.ResourceNotFoundException;
 import com.tomatolive.restaurant.entity.Restaurant;
 import com.tomatolive.restaurant.repository.RestaurantRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class RestaurantService {
 
 	private final RestaurantRepository restaurantRepository;
-
-	public RestaurantService(RestaurantRepository restaurantRepository) {
-		this.restaurantRepository = restaurantRepository;
-	}
 
 	@Transactional
 	public Restaurant create(Long userId, String name, BigDecimal lat, BigDecimal lng) {

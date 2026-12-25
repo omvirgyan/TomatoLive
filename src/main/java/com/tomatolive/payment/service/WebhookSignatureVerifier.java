@@ -11,20 +11,17 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.tomatolive.common.exception.UnauthorizedException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class WebhookSignatureVerifier {
 
 	private static final String HMAC_SHA256 = "HmacSHA256";
 
 	private final PaymentWebhookProperties properties;
 	private final Clock clock;
-
-	public WebhookSignatureVerifier(PaymentWebhookProperties properties, Clock clock) {
-		this.properties = properties;
-		this.clock = clock;
-	}
 
 	/**
 	 * Verifies X-Signature header format `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`

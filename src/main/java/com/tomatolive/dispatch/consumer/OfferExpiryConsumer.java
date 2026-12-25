@@ -7,8 +7,8 @@ import com.rabbitmq.client.Channel;
 import com.tomatolive.config.RabbitMqConfig;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.dispatch.service.OfferExpiryService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
@@ -17,28 +17,17 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class OfferExpiryConsumer {
 
-	private static final Logger log = LoggerFactory.getLogger(OfferExpiryConsumer.class);
 	private static final String HEADER_RETRY_COUNT = "x-retry-count";
 
 	private final OfferExpiryService offerExpiryService;
 	private final RabbitTemplate rabbitTemplate;
 	private final DispatchProperties properties;
 	private final ObjectMapper objectMapper;
-
-	public OfferExpiryConsumer(
-			OfferExpiryService offerExpiryService,
-			RabbitTemplate rabbitTemplate,
-			DispatchProperties properties,
-			ObjectMapper objectMapper
-	) {
-		this.offerExpiryService = offerExpiryService;
-		this.rabbitTemplate = rabbitTemplate;
-		this.properties = properties;
-		this.objectMapper = objectMapper;
-	}
 
 	@RabbitListener(queues = RabbitMqConfig.QUEUE_OFFER_EXPIRED)
 	public void onOfferExpiredMessage(Message message, Channel channel) throws IOException {

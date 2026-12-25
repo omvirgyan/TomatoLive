@@ -23,11 +23,13 @@ import com.tomatolive.order.repository.OrderRepository;
 import com.tomatolive.order.transformer.OrderTransformer;
 import com.tomatolive.restaurant.entity.Restaurant;
 import com.tomatolive.restaurant.service.RestaurantService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OrderCreationTransactionService {
 
 	private final OrderRepository orderRepository;
@@ -37,24 +39,6 @@ public class OrderCreationTransactionService {
 	private final RestaurantService restaurantService;
 	private final OrderTransformer orderTransformer;
 	private final Clock clock;
-
-	public OrderCreationTransactionService(
-			OrderRepository orderRepository,
-			OrderItemRepository orderItemRepository,
-			OrderEventRepository orderEventRepository,
-			IdempotencyKeyRepository idempotencyKeyRepository,
-			RestaurantService restaurantService,
-			OrderTransformer orderTransformer,
-			Clock clock
-	) {
-		this.orderRepository = orderRepository;
-		this.orderItemRepository = orderItemRepository;
-		this.orderEventRepository = orderEventRepository;
-		this.idempotencyKeyRepository = idempotencyKeyRepository;
-		this.restaurantService = restaurantService;
-		this.orderTransformer = orderTransformer;
-		this.clock = clock;
-	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public OrderResponse createOrderInNewTransaction(

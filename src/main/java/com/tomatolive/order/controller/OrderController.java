@@ -11,6 +11,7 @@ import com.tomatolive.order.service.OrderQueryService;
 import com.tomatolive.order.service.OrderStateService;
 import com.tomatolive.user.enums.UserRole;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,24 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/orders")
+@RequiredArgsConstructor
 public class OrderController {
 
 	private final OrderCreationService orderCreationService;
 	private final OrderStateService orderStateService;
 	private final OrderQueryService orderQueryService;
 	private final AuthorizationGuard authorizationGuard;
-
-	public OrderController(
-			OrderCreationService orderCreationService,
-			OrderStateService orderStateService,
-			OrderQueryService orderQueryService,
-			AuthorizationGuard authorizationGuard
-	) {
-		this.orderCreationService = orderCreationService;
-		this.orderStateService = orderStateService;
-		this.orderQueryService = orderQueryService;
-		this.authorizationGuard = authorizationGuard;
-	}
 
 	@PostMapping
 	public ResponseEntity<OrderResponse> createOrder(

@@ -5,16 +5,14 @@ import java.util.Objects;
 
 import com.tomatolive.common.exception.ForbiddenException;
 import com.tomatolive.user.enums.UserRole;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class AuthorizationGuard {
 
 	private final CurrentUserProvider currentUserProvider;
-
-	public AuthorizationGuard(CurrentUserProvider currentUserProvider) {
-		this.currentUserProvider = currentUserProvider;
-	}
 
 	public AuthenticatedUser requireAuthenticated() {
 		return currentUserProvider.getCurrentUser();
