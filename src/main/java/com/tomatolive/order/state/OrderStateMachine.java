@@ -15,11 +15,10 @@ import org.springframework.stereotype.Component;
 public class OrderStateMachine {
 
 	public void validateTransition(Order order, OrderStatus target, AuthenticatedUser actor) {
-		// 0. Always verify order participation/admin BEFORE checking state to prevent foreign status probing
-		ensureParticipantOrAdmin(order, actor);
-
 		OrderStatus current = order.getStatus();
 		if (current == target) {
+			// Ensure foreign non-participants cannot probe current order state
+			ensureParticipantOrAdmin(order, actor);
 			throw new ConflictException(
 					"INVALID_STATE_TRANSITION",
 					"Order is already in status " + current
@@ -28,6 +27,8 @@ public class OrderStateMachine {
 
 		// 1. Validate that the state transition itself exists in the state machine
 		if (!isAllowedTransition(current, target)) {
+			// Ensure foreign non-participants cannot probe arbitrary transitions
+			ensureParticipantOrAdmin(order, actor);
 			throw new ConflictException(
 					"INVALID_STATE_TRANSITION",
 					"Transition from " + current + " to " + target + " is not allowed"
