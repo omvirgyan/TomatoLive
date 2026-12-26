@@ -4,9 +4,9 @@ spring:
   config:
     import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:mysql://localhost:3307/tomato_live
-    username: tomato_user
-    password: ${MYSQL_PASSWORD:tomato_local_password}
+    url: ${DB_URL:jdbc:mysql://localhost:3307/tomato_live}
+    username: ${DB_USER:tomato_user}
+    password: ${DB_PASSWORD:${MYSQL_PASSWORD:tomato_local_password}}
   jpa:
     open-in-view: false
     hibernate:
@@ -16,8 +16,9 @@ spring:
     locations:
       - classpath:db/migration
   rabbitmq:
-    host: localhost
-    port: 5673
+    addresses: ${RABBITMQ_URL:}
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5673}
     username: ${RABBITMQ_USERNAME:tomato_admin}
     password: ${RABBITMQ_PASSWORD:tomato_rabbit_local_password}
     publisher-confirm-type: correlated
@@ -47,7 +48,13 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [${spring.application.name:tomato-live}] [%15.15t] [req=%X{requestId:-none} order=%X{orderId:-none}] %-40.40logger{39} : %m%n"
+
 app:
+  cors:
+    allowed-origins: ${FRONTEND_ORIGIN:http://localhost:3000}
   jwt:
     # Must be provided via JWT_SECRET env var / local .env (>= 32 bytes for HS256). Never hardcode.
     secret: ${JWT_SECRET:}

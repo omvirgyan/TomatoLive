@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.util.Map;
 
 import com.rabbitmq.client.Channel;
+import com.tomatolive.common.logging.RequestLoggingFilter;
 import com.tomatolive.config.RabbitMqConfig;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.dispatch.service.OfferExpiryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
@@ -34,6 +36,10 @@ public class OfferExpiryConsumer {
 		long deliveryTag = message.getMessageProperties().getDeliveryTag();
 		try {
 			Long offerId = extractLongField(message.getBody(), "offer_id");
+			Long orderId = extractLongField(message.getBody(), "order_id");
+			if (orderId != null) {
+				MDC.put(RequestLoggingFilter.MDC_ORDER_ID, String.valueOf(orderId));
+			}
 			if (offerId == null) {
 				log.error("Malformed offer.expired message missing offer_id; routing to DLQ");
 				routeToDlq(message, "missing_offer_id");
@@ -46,6 +52,8 @@ public class OfferExpiryConsumer {
 			channel.basicAck(deliveryTag, false);
 		} catch (Exception ex) {
 			handleFailure(message, channel, deliveryTag, ex);
+		} finally {
+			MDC.remove(RequestLoggingFilter.MDC_ORDER_ID);
 		}
 	}
 

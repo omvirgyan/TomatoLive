@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.util.Map;
 
 import com.rabbitmq.client.Channel;
+import com.tomatolive.common.logging.RequestLoggingFilter;
 import com.tomatolive.config.RabbitMqConfig;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.dispatch.service.DispatchService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
@@ -40,12 +42,15 @@ public class DispatchConsumer {
 				channel.basicAck(deliveryTag, false);
 				return;
 			}
+			MDC.put(RequestLoggingFilter.MDC_ORDER_ID, String.valueOf(orderId));
 
 			// Execute DB transaction completely BEFORE acknowledging the RabbitMQ message
 			dispatchService.dispatchOrder(orderId);
 			channel.basicAck(deliveryTag, false);
 		} catch (Exception ex) {
 			handleFailure(message, channel, deliveryTag, ex);
+		} finally {
+			MDC.remove(RequestLoggingFilter.MDC_ORDER_ID);
 		}
 	}
 
