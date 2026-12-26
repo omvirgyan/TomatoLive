@@ -87,3 +87,15 @@ app:
     default-prep-time-seconds: ${TRACKING_DEFAULT_PREP_SECONDS:900}
     heartbeat-interval-ms: ${TRACKING_HEARTBEAT_INTERVAL_MS:15000}
     sse-timeout-ms: ${TRACKING_SSE_TIMEOUT_MS:300000}
+  delay:
+    payment-pending-threshold-seconds: ${DELAY_PAYMENT_PENDING_SECONDS:300}
+    restaurant-accept-threshold-seconds: ${DELAY_RESTAURANT_ACCEPT_SECONDS:300}
+    prep-slow-threshold-seconds: ${DELAY_PREP_SLOW_SECONDS:1200}
+    offers-expired-min-count: ${DELAY_OFFERS_EXPIRED_MIN_COUNT:2}
+    rider-signal-lost-threshold-ms: ${DELAY_RIDER_SIGNAL_LOST_MS:60000}
+  support:
+    # Optional hosted LLM key; keep empty or supply via LLM_API_KEY env var only (never commit real keys)
+    llm-api-key: ${LLM_API_KEY:}
+    llm-api-url: ${LLM_API_URL:https://api.openai.com/v1/chat/completions}
+    llm-model: ${LLM_MODEL:gpt-4o-mini}
+    llm-timeout-ms: ${LLM_TIMEOUT_MS:4000}

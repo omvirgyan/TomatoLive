@@ -1,5 +1,6 @@
 package com.tomatolive.integration;
 
+import java.time.Duration;
 import java.util.List;
 
 import com.tomatolive.config.RabbitMqConfig;
@@ -39,14 +40,16 @@ public abstract class AbstractContainerIntegrationTest {
 			.withDatabaseName("tomato_live")
 			.withUsername("tomato_user")
 			.withPassword("tomato_test_password")
-			.withCommand("--max_connections=250");
+			.withCommand("--max_connections=250")
+			.withStartupTimeout(Duration.ofMinutes(3));
 
 	protected static final GenericContainer<?> REDIS = new GenericContainer<>(
 			DockerImageName.parse("redis:7.4-alpine"))
 			.withExposedPorts(6379);
 
 	protected static final RabbitMQContainer RABBITMQ = new RabbitMQContainer(
-			DockerImageName.parse("rabbitmq:4-management"));
+			DockerImageName.parse("rabbitmq:4-management"))
+			.withStartupTimeout(Duration.ofMinutes(3));
 
 	static {
 		Startables.deepStart(MYSQL, REDIS, RABBITMQ).join();
