@@ -34,4 +34,7 @@ build/
 
 ### Environment ###
 .env
+scripts/.seeded-actors.json
+__pycache__/
+*.pyc
 
