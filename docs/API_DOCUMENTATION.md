@@ -20,7 +20,7 @@ Interactive OpenAPI 3 documentation is served live by the running application at
     "details": []
   }
   ```
-- **Common HTTP Status Codes:** `200 OK`, `201 Created`, `400 Bad Request` (`VALIDATION_ERROR`), `401 Unauthorized` (`UNAUTHORIZED`, `INVALID_TOKEN`, `TOKEN_EXPIRED`, `INVALID_WEBHOOK_SIGNATURE`), `403 Forbidden` (`FORBIDDEN`, `ROLE_FORBIDDEN`, `ORDER_ACCESS_FORBIDDEN`, `OFFER_OWNERSHIP_REQUIRED`), `404 Not Found`, `409 Conflict` (`INVALID_STATE_TRANSITION`, `PAYMENT_REQUIRED`, `IDEMPOTENCY_HASH_MISMATCH`, `PAYMENT_AMOUNT_MISMATCH`, `OFFER_EXPIRED`, `ORDER_NOT_ASSIGNABLE`), `503 Service Unavailable` (`REDIS_UNAVAILABLE`).
+- **Common HTTP Status Codes:** `200 OK`, `201 Created`, `400 Bad Request` (`VALIDATION_ERROR`), `401 Unauthorized` (`UNAUTHORIZED`, `INVALID_TOKEN`, `TOKEN_EXPIRED`, `INVALID_WEBHOOK_SIGNATURE`), `403 Forbidden` (`FORBIDDEN`, `ROLE_FORBIDDEN`, `ORDER_ACCESS_FORBIDDEN`, `OFFER_OWNERSHIP_REQUIRED`), `404 Not Found`, `409 Conflict` (`INVALID_STATE_TRANSITION`, `PAYMENT_REQUIRED`, `IDEMPOTENCY_HASH_MISMATCH`, `PAYMENT_AMOUNT_MISMATCH`, `OFFER_EXPIRED`, `ORDER_NOT_ASSIGNABLE`), `429 Too Many Requests` (`RATE_LIMIT_EXCEEDED`, includes `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Window-Seconds`), `503 Service Unavailable` (`REDIS_UNAVAILABLE`).
 
 ---
 

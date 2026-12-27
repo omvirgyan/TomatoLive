@@ -40,6 +40,7 @@ Cross-module communication is strictly service-to-service (no feature accesses a
 | Tracking | `com.tomatolive.tracking` | `SseEmitter` registry, `AFTER_COMMIT` Redis Pub/Sub publisher, 15s heartbeat, Haversine ETA calculator |
 | Delay | `com.tomatolive.delay` | Deterministic 8-rule `DelayClassificationService` & `GET /api/admin/delays` |
 | Support | `com.tomatolive.support` | Read-only `SupportToolsService`, optional `LlmSupportClient` with timeout/fallback, `POST /api/support/ask` |
+| Rate Limit | `com.tomatolive.ratelimit` | Atomic Redis Lua per-user/IP fixed-window rate limiter (`RedisRateLimitFilter`, `RedisRateLimitService`) |
 | Evaluation | `com.tomatolive.evaluation` | Conditional `POST /api/eval/actors` enabled only when `EVAL_HOOKS_ENABLED=true` |
 | Common / Config | `com.tomatolive.common`, `com.tomatolive.config` | Global error envelope, MDC `RequestLoggingFilter`, `OutboxRelay`, Security/CORS, RabbitMQ, Redis Pub/Sub, OpenAPI |
 

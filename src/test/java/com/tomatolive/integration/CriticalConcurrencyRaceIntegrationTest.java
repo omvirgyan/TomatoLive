@@ -830,9 +830,8 @@ class CriticalConcurrencyRaceIntegrationTest extends AbstractContainerIntegratio
 		assertThat(dispatchService.dispatchOrder(orderId)).isEqualTo(DispatchService.DispatchOutcome.NO_RIDER);
 		assertThat(offerRepository.findByOrderIdOrderByCreatedAtAscIdAsc(orderId)).isEmpty();
 
-		// Offline cleanup evicts stale rider from both Redis GEO and last_seen
-		int evicted = riderLocationService.evictStaleRiders();
-		assertThat(evicted).isEqualTo(1);
+		// Offline cleanup (either background 5s scheduler or explicit sweep) evicts stale rider from both GEO and last_seen
+		riderLocationService.evictStaleRiders();
 		assertThat(redisTemplate.opsForZSet().score(
 				riderLocationProperties.getLastSeenKey(), String.valueOf(rider.id()))).isNull();
 		assertThat(redisTemplate.opsForGeo().position(

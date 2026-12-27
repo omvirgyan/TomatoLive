@@ -70,6 +70,7 @@ public abstract class AbstractContainerIntegrationTest {
 		registry.add("spring.rabbitmq.username", RABBITMQ::getAdminUsername);
 		registry.add("spring.rabbitmq.password", RABBITMQ::getAdminPassword);
 		registry.add("spring.rabbitmq.listener.simple.auto-startup", () -> "true");
+		registry.add("app.outbox.relay-enabled", () -> "true");
 
 		registry.add("app.jwt.secret", () -> TEST_JWT_SECRET);
 		registry.add("app.payment.webhook-secret", () -> TEST_WEBHOOK_SECRET);

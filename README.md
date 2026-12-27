@@ -75,7 +75,13 @@ Every feature module follows a strict modular monolith boundary (cross-module ac
 - `dispatch` & `common/outbox` — Transactional outbox (`FOR UPDATE SKIP LOCKED`, 500ms relay, correlated publisher confirms), RabbitMQ topology (`dispatch`, `dispatch.retry`, `offer.timer`, `offer.expired`, `tomato.dlq`), nearest-first conditional SQL capacity reservation, atomic accept/expiry, 10s safety sweeper
 - `tracking` — `GET /api/orders/{id}/track` SSE stream with immediate snapshot, `@TransactionalEventListener(AFTER_COMMIT)` Redis Pub/Sub (`order:{id}`), 15s heartbeat, reconnect snapshot, configurable ETA calculator
 - `delay` & `support` — Deterministic 8-rule delay classifier (`GET /api/admin/delays`) and strictly read-only customer support tools (`POST /api/support/ask`) with optional LLM client + timeout/error template fallback
+- `ratelimit` — Atomic Redis Lua fixed-window rate limiter per authenticated user (`user:<id>`) or client IP (`ip:<addr>`) with dedicated buckets for rider GPS pings, auth, support, and general API
 - `evaluation` — Conditional `POST /api/eval/actors` hook (disabled unless `EVAL_HOOKS_ENABLED=true`)
+
+### Implemented Bonus Features (Guide Section 19)
+1. **Redis Per-User / Per-IP Rate Limiting (`com.tomatolive.ratelimit`):** Atomic Redis Lua counters (`rl:<bucket>:<subject>`) after JWT authentication so every user has an isolated counter (`default=1000/min`, rider `location=300/min`, `auth=60/min`, `support=60/min`; health, `/docs`, `/api/payments/webhook`, `/api/eval/actors` exempt). Returns `429 RATE_LIMIT_EXCEEDED` with `Retry-After` and `X-RateLimit-*` headers; fails open if Redis is unavailable.
+2. **Surge-Aware Assignment (`DispatchService` / `DispatchTransactionService`):** When unassigned `READY` orders outnumber riders with free capacity, widens Redis GEO search radius from `5 km` to `10 km` (`limit 20 -> 40`) and prioritizes the longest-waiting unassigned `READY` order first.
+3. **Same-Restaurant Batching & Multi-Stop Route ETA (`DispatchTransactionService` / `EtaCalculationService`):** Offers a second `READY` order to a fresh rider already heading to the same restaurant when drop locations are within `2.0 km`, strictly preserving MySQL capacity (`active_count + reserved_count <= capacity`) and computing cumulative nearest-next multi-stop route ETAs (`batched_order_count`, `route_stop_order`).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full diagrams, schema constraints, and failure handling.
 

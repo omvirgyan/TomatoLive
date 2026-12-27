@@ -24,6 +24,7 @@ import com.tomatolive.dispatch.scheduler.DispatchSafetySweeper;
 import com.tomatolive.dispatch.service.DispatchService;
 import com.tomatolive.dispatch.service.OfferAcceptService;
 import com.tomatolive.dispatch.service.OfferExpiryService;
+import com.tomatolive.integration.AbstractContainerIntegrationTest;
 import com.tomatolive.order.entity.Order;
 import com.tomatolive.order.enums.OrderStatus;
 import com.tomatolive.order.enums.PaymentStatus;
@@ -40,10 +41,8 @@ import com.tomatolive.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
@@ -55,6 +54,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 		properties = {
 				"spring.rabbitmq.listener.simple.auto-startup=true",
+				"app.outbox.relay-enabled=true",
 				"app.dispatch.offer-ttl-ms=2000",
 				"app.dispatch.retry-delay-ms=1000",
 				"app.outbox.poll-interval-ms=200",
@@ -62,13 +62,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 		}
 )
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class AsyncDispatchAndOffersTest {
-
-	@LocalServerPort
-	private int port;
-
-	@Autowired
-	private RabbitAdmin rabbitAdmin;
+class AsyncDispatchAndOffersTest extends AbstractContainerIntegrationTest {
 
 	@Autowired
 	private UserRepository userRepository;
