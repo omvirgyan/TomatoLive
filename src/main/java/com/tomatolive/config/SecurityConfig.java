@@ -10,6 +10,8 @@ import com.tomatolive.common.outbox.OutboxProperties;
 import com.tomatolive.delay.service.DelayClassificationProperties;
 import com.tomatolive.dispatch.service.DispatchProperties;
 import com.tomatolive.payment.service.PaymentWebhookProperties;
+import com.tomatolive.ratelimit.filter.RedisRateLimitFilter;
+import com.tomatolive.ratelimit.service.RateLimitProperties;
 import com.tomatolive.rider.service.RiderLocationProperties;
 import com.tomatolive.support.service.SupportProperties;
 import com.tomatolive.tracking.service.TrackingProperties;
@@ -18,6 +20,7 @@ import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -48,11 +51,13 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 		DispatchProperties.class,
 		TrackingProperties.class,
 		DelayClassificationProperties.class,
-		SupportProperties.class
+		SupportProperties.class,
+		RateLimitProperties.class
 })
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final RedisRateLimitFilter redisRateLimitFilter;
 	private final RestSecurityExceptionHandler securityExceptionHandler;
 
 	@Value("${app.eval-hooks-enabled:false}")
@@ -80,6 +85,15 @@ public class SecurityConfig {
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", config);
 		return source;
+	}
+
+	@Bean
+	public FilterRegistrationBean<RedisRateLimitFilter> disableRateLimitServletAutoRegistration(
+			RedisRateLimitFilter filter
+	) {
+		FilterRegistrationBean<RedisRateLimitFilter> reg = new FilterRegistrationBean<>(filter);
+		reg.setEnabled(false);
+		return reg;
 	}
 
 	@Bean
@@ -125,6 +139,7 @@ public class SecurityConfig {
 							.anyRequest().authenticated();
 				})
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+				.addFilterAfter(redisRateLimitFilter, JwtAuthenticationFilter.class)
 				.build();
 	}
 

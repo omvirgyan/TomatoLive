@@ -82,12 +82,24 @@ app:
   dispatch:
     search-radius-km: ${DISPATCH_SEARCH_RADIUS_KM:5.0}
     search-limit: ${DISPATCH_SEARCH_LIMIT:20}
+    surge-enabled: ${DISPATCH_SURGE_ENABLED:true}
+    surge-search-radius-km: ${DISPATCH_SURGE_RADIUS_KM:10.0}
+    surge-search-limit: ${DISPATCH_SURGE_SEARCH_LIMIT:40}
+    batching-enabled: ${DISPATCH_BATCHING_ENABLED:true}
+    batch-max-drop-distance-km: ${DISPATCH_BATCH_MAX_DROP_KM:2.0}
     cooldown-seconds: ${DISPATCH_COOLDOWN_SECONDS:120}
     offer-ttl-ms: ${DISPATCH_OFFER_TTL_MS:30000}
     retry-delay-ms: ${DISPATCH_RETRY_DELAY_MS:5000}
     max-retry-attempts: ${DISPATCH_MAX_RETRY_ATTEMPTS:5}
     sweeper-interval-ms: ${DISPATCH_SWEEPER_INTERVAL_MS:10000}
     sweeper-ready-grace-seconds: ${DISPATCH_SWEEPER_READY_GRACE_SECONDS:10}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+    default-limit: ${RATE_LIMIT_DEFAULT_LIMIT:1000}
+    location-limit: ${RATE_LIMIT_LOCATION_LIMIT:300}
+    auth-limit: ${RATE_LIMIT_AUTH_LIMIT:60}
+    support-limit: ${RATE_LIMIT_SUPPORT_LIMIT:60}
   tracking:
     road-factor: ${TRACKING_ETA_ROAD_FACTOR:1.3}
     average-speed-kmh: ${TRACKING_ETA_AVG_SPEED_KMH:20.0}
