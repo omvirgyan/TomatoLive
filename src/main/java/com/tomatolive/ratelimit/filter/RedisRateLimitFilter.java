@@ -107,6 +107,10 @@ public class RedisRateLimitFilter extends OncePerRequestFilter {
 		if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AuthenticatedUser user) {
 			return "user:" + user.userId();
 		}
+		String cfIp = request.getHeader("CF-Connecting-IP");
+		if (cfIp != null && !cfIp.isBlank()) {
+			return "ip:" + cfIp.trim();
+		}
 		String forwarded = request.getHeader("X-Forwarded-For");
 		if (forwarded != null && !forwarded.isBlank()) {
 			String firstIp = forwarded.split(",")[0].trim();

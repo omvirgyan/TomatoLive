@@ -110,6 +110,34 @@ services:
       retries: 5
 
 
+  # Optional Cloudflare Named Tunnel (permanent HTTPS custom domain, free on Cloudflare)
+  # Start with: docker compose --profile tunnel up -d --build
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: tomato-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      app:
+        condition: service_healthy
+
+
+  # Optional Cloudflare Quick Tunnel (instant temporary *.trycloudflare.com HTTPS URL, zero domain needed)
+  # Start with: docker compose --profile quick-tunnel up -d --build
+  cloudflared-quick:
+    image: cloudflare/cloudflared:latest
+    container_name: tomato-cloudflared-quick
+    restart: unless-stopped
+    profiles: ["quick-tunnel"]
+    command: tunnel --no-autoupdate --url http://app:8080
+    depends_on:
+      app:
+        condition: service_healthy
+
+
 volumes:
   mysql_data:
   redis_data:

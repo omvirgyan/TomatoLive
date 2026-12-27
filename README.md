@@ -200,3 +200,4 @@ python scripts/simulator.py --base-url http://localhost:8080 --riders 100 --rest
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, data flows, Flyway schema, lock order, and failure recovery
 - [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — Exact API endpoints, payloads, error codes, webhook HMAC, and SSE specification
 - [docs/AI_USAGE.md](docs/AI_USAGE.md) — Grounded AI customer support architecture and AI engineering log
+- [docs/DEPLOYMENT_CLOUDFLARE.md](docs/DEPLOYMENT_CLOUDFLARE.md) — Deploying with Cloudflare Tunnel (`cloudflared` Named & Quick Tunnel profiles)
