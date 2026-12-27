@@ -22,6 +22,9 @@ public interface RiderRepository extends JpaRepository<Rider, Long> {
 	@Query("select r.id from Rider r where r.id in :riderIds and (r.activeCount + r.reservedCount) < r.capacity")
 	Set<Long> findAvailableRiderIds(@Param("riderIds") Collection<Long> riderIds);
 
+	@Query("select count(r) from Rider r where (r.activeCount + r.reservedCount) < r.capacity")
+	long countRidersWithFreeCapacity();
+
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("update Rider r set r.reservedCount = r.reservedCount + 1, r.updatedAt = :now "
 			+ "where r.id = :riderId and (r.activeCount + r.reservedCount) < r.capacity")

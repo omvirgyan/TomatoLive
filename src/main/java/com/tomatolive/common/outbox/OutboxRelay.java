@@ -11,9 +11,13 @@ import org.springframework.stereotype.Component;
 public class OutboxRelay {
 
 	private final OutboxRelayTransactionService transactionService;
+	private final OutboxProperties properties;
 
 	@Scheduled(fixedDelayString = "${app.outbox.poll-interval-ms:500}")
 	public void pollAndPublish() {
+		if (!properties.isRelayEnabled()) {
+			return;
+		}
 		try {
 			transactionService.publishNextBatch();
 		} catch (Exception ex) {

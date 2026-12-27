@@ -15,6 +15,8 @@ public record EtaEstimate(
 		@JsonProperty("rider_to_customer_seconds") Long riderToCustomerSeconds,
 		@JsonProperty("road_factor") double roadFactor,
 		@JsonProperty("average_speed_kmh") double averageSpeedKmh,
+		@JsonProperty("batched_order_count") int batchedOrderCount,
+		@JsonProperty("route_stop_order") int routeStopOrder,
 		@JsonProperty("calculated_at") Instant calculatedAt
 ) {
 }

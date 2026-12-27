@@ -90,6 +90,29 @@ public class OrderQueryService {
 	}
 
 	@Transactional(readOnly = true)
+	public long countReadyUnassignedOrders() {
+		return orderRepository.countReadyUnassignedOrders();
+	}
+
+	@Transactional(readOnly = true)
+	public List<Long> findOlderReadyUnassignedOrderIds(Instant beforeReadyAt) {
+		if (beforeReadyAt == null) {
+			return List.of();
+		}
+		return orderRepository.findOlderReadyUnassignedOrderIds(beforeReadyAt);
+	}
+
+	@Transactional(readOnly = true)
+	public Optional<Order> findOrderByIdOptional(Long orderId) {
+		return orderRepository.findById(orderId);
+	}
+
+	@Transactional(readOnly = true)
+	public List<Order> findHeadingToSameRestaurantAssignedOrders(Long restaurantId, Long excludeOrderId) {
+		return orderRepository.findHeadingToSameRestaurantAssignedOrders(restaurantId, excludeOrderId);
+	}
+
+	@Transactional(readOnly = true)
 	public Order getRequiredOrderById(Long orderId) {
 		return orderRepository.findById(orderId)
 				.orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found"));

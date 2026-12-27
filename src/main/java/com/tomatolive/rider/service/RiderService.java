@@ -75,6 +75,11 @@ public class RiderService {
 		return riderRepository.findAvailableRiderIds(riderIds);
 	}
 
+	@Transactional(readOnly = true)
+	public long countRidersWithFreeCapacity() {
+		return riderRepository.countRidersWithFreeCapacity();
+	}
+
 	/**
 	 * Atomically reserves one capacity slot in MySQL using conditional SQL update.
 	 * Guarantees active_count + reserved_count <= capacity under parallel dispatch consumers.
