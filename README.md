@@ -2,7 +2,9 @@
 
 Tomato Live is a production-oriented **Java 21 + Spring Boot 4.2.1** modular monolith backend for high-concurrency food delivery order orchestration, transactional payment webhooks, Redis GEO rider tracking, RabbitMQ asynchronous dispatch with 30-second offer timers, live Server-Sent Events (SSE) tracking with dynamic ETA, grounded AI customer support, and admin delay classification.
 
-> **Live Deployment URL:** _Configure after deploying to a non-sleeping container host (see Deployment section below)._
+> **Live Deployment URL (Cloudflare Tunnel):** https://judy-gossip-civic-mouse.trycloudflare.com  
+> **Live Health Check:** https://judy-gossip-civic-mouse.trycloudflare.com/actuator/health  
+> **Live Swagger / OpenAPI Docs:** https://judy-gossip-civic-mouse.trycloudflare.com/docs
 
 ---
 
