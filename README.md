@@ -4,7 +4,8 @@ Tomato Live is a production-oriented **Java 21 + Spring Boot 4.2.1** modular mon
 
 > **Live Deployment URL (Railway Cloud):** https://tomato-live-api-production-809c6a7f.up.railway.app  
 > **Live Health Check:** https://tomato-live-api-production-809c6a7f.up.railway.app/actuator/health  
-> **Live Swagger / OpenAPI Docs:** https://tomato-live-api-production-809c6a7f.up.railway.app/docs
+> **Live Swagger / OpenAPI Docs:** https://tomato-live-api-production-809c6a7f.up.railway.app/docs  
+> **Live OpenAPI JSON:** https://tomato-live-api-production-809c6a7f.up.railway.app/v3/api-docs
 
 ---
 
@@ -16,6 +17,23 @@ Tomato Live is a production-oriented **Java 21 + Spring Boot 4.2.1** modular mon
 - **Message Broker:** RabbitMQ 4 (durable direct exchange `tomato.direct`, TTL/DLX queues, correlated publisher confirms, manual ACK after DB commit)
 - **API Docs & Observability:** Springdoc OpenAPI UI at `/docs` (`/v3/api-docs`), Spring Boot Actuator `/actuator/health` (`db`, `redis`, `rabbit`), SLF4J MDC (`requestId`, `orderId`)
 - **Testing:** JUnit 5 + Testcontainers 2.0.5 (real MySQL 8.4, Redis 7.4, RabbitMQ 4 containers)
+- **Cloud Deployment:** Deployed on **Railway** (4 isolated cloud services over Railway private networking: Spring Boot `Dockerfile`, MySQL + persistent volume, Redis + persistent volume, RabbitMQ 4, auto-deploying from `main`) with optional Docker Compose + Cloudflare Tunnel support
+
+---
+
+## Cloud Deployment (Railway)
+
+Tomato Live runs live in the cloud on **Railway** (`production` environment) with 4 managed services communicating over Railway's private internal network (`*.railway.internal`):
+
+- **`tomato-live-api`** — Multi-stage non-root Java 21 Alpine `Dockerfile` built automatically on every push to `main`, with `/actuator/health` healthcheck and container-tuned JVM flags (`-XX:+UseContainerSupport -XX:MaxRAMPercentage=60.0 -XX:MaxMetaspaceSize=256m -Xss512k`).
+- **`MySQL`** — Managed MySQL with persistent volume (`/var/lib/mysql`); Flyway automatically applies `V1`–`V6` on startup.
+- **`Redis`** — Managed Redis with persistent volume (`/data`) backing rider GEO/freshness, SSE Pub/Sub, and Lua rate limiting.
+- **`RabbitMQ`** — `rabbitmq:4-alpine` connected over private AMQP (`rabbitmq.railway.internal:5672`).
+
+Live public endpoints:
+- **Health (`db`, `redis`, `rabbit`):** `GET https://tomato-live-api-production-809c6a7f.up.railway.app/actuator/health`
+- **Swagger UI:** `GET https://tomato-live-api-production-809c6a7f.up.railway.app/docs`
+- **OpenAPI 3 Spec:** `GET https://tomato-live-api-production-809c6a7f.up.railway.app/v3/api-docs`
 
 ---
 
